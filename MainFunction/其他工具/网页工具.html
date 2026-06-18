@@ -2,12 +2,31 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: http: https:;">
+  <meta name="theme-color" content="#FF6B8B">
+  <meta name="description" content="Candy导航 - 精选优质网站导航">
   <title>Candy导航</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- 字体预加载 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com/3.4.14"></script>
+  <script>window.TailwindCSS || document.write('<script src="https://unpkg.com/tailwindcss@3.4.14"><\/script>')</script>
+  
+  <!-- Font Awesome -->
   <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
   
-  <!-- 配置Tailwind自定义颜色和字体 -->
+  <!-- 共享样式 -->
+  <link rel="stylesheet" href="../common/styles.css">
+  
+  <!-- 共享工具函数 -->
+  <script src="../common/utils.js" defer></script>
+  
+  <!-- Tailwind配置 -->
   <script>
     tailwind.config = {
       theme: {
@@ -26,6 +45,10 @@
           },
           fontFamily: {
             candy: ['"Nunito"', 'system-ui', 'sans-serif']
+          },
+          boxShadow: {
+            'card': '0 4px 20px rgba(0, 0, 0, 0.08)',
+            'card-hover': '0 8px 30px rgba(0, 0, 0, 0.12)'
           }
         }
       }
@@ -38,24 +61,14 @@
       .content-auto {
         content-visibility: auto;
       }
-      .scrollbar-hide {
-        -ms-overflow-style: none;
-        scrollbar-width: none;
-      }
-      .scrollbar-hide::-webkit-scrollbar {
-        display: none;
-      }
       .card-hover {
-        @apply transition-all duration-300 hover:shadow-lg hover:-translate-y-1;
+        @apply transition-all duration-300 hover:shadow-card-hover hover:-translate-y-1;
       }
       .category-active {
         @apply bg-candy-purple/10 text-candy-purple font-medium border-l-4 border-candy-purple;
       }
     }
   </style>
-  
-  <!-- 导入字体 -->
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
 
 <body class="font-candy bg-gradient-to-br from-pink-50 to-purple-50 min-h-screen text-gray-800 transition-colors duration-300">

@@ -2,21 +2,36 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: http: https:;">
+    <meta name="theme-color" content="#3B82F6">
+    <meta name="description" content="Candy全能二维码与条形码生成器 - 支持多种码制">
     <title>Candy全能二维码与条形码生成器</title>
-    <!-- 引入外部资源 - 使用多个CDN源确保可靠性 -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 字体预加载 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS - 锁定版本并添加回退 -->
+    <script src="https://cdn.tailwindcss.com/3.4.14"></script>
+    <script>window.TailwindCSS || document.write('<script src="https://unpkg.com/tailwindcss@3.4.14"><\/script>')</script>
+    
+    <!-- Font Awesome -->
     <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
-
-    <!-- 二维码生成库 - 提供多个备用CDN -->
+    
+    <!-- 二维码生成库 -->
     <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
     <script>window.QRCode || document.write('<script src="https://unpkg.com/qrcode@1.5.1/build/qrcode.min.js"><\/script>')</script>
-
-    <!-- 条形码生成库 - 提供多个备用CDN -->
+    
+    <!-- 条形码生成库 -->
     <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
     <script>window.JsBarcode || document.write('<script src="https://unpkg.com/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\/script>')</script>
-
-    <!-- Tailwind 配置 -->
+    
+    <!-- 共享样式 -->
+    <link rel="stylesheet" href="../common/styles.css">
+    
+    <!-- Tailwind配置 -->
     <script>
         tailwind.config = {
             theme: {
@@ -31,55 +46,34 @@
                     fontFamily: {
                         inter: ['Inter', 'system-ui', 'sans-serif'],
                     },
+                    boxShadow: {
+                        'card': '0 4px 20px rgba(0, 0, 0, 0.08)',
+                        'card-hover': '0 8px 30px rgba(0, 0, 0, 0.12)'
+                    }
                 }
             }
         }
     </script>
-
-    <!-- 自定义工具类 -->
+    
+    <!-- 共享工具函数 -->
+    <script src="../common/utils.js" defer></script>
+    
+    <!-- 自定义样式 -->
     <style type="text/tailwindcss">
         @layer utilities {
             .content-auto {
                 content-visibility: auto;
             }
-
             .transition-height {
                 transition: max-height 0.3s ease-in-out;
             }
-
-            .scrollbar-hide::-webkit-scrollbar {
-                display: none;
-            }
-
             .gradient-bg {
                 background: linear-gradient(135deg, #3B82F6 0%, #8B5CF6 100%);
-            }
-
-            .card-shadow {
-                box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.1), 0 8px 10px -6px rgba(59, 130, 246, 0.1);
-            }
-
-            .progress-animation {
-                animation: progress 1.5s infinite;
-            }
-
-            @keyframes progress {
-                0% {
-                    width: 0%;
-                }
-
-                50% {
-                    width: 50%;
-                }
-
-                100% {
-                    width: 100%;
-                }
             }
         }
     </style>
 </head>
-<body class="font-inter bg-gray-50 text-dark min-h-screen flex flex-col">
+<body class="font-inter bg-gradient-to-br from-slate-50 to-slate-100 text-dark min-h-screen flex flex-col">
     <!-- 导航栏 -->
     <header class="bg-white shadow-md fixed w-full top-0 z-50 transition-all duration-300" id="navbar">
         <div class="container mx-auto px-4 py-3 flex justify-between items-center">

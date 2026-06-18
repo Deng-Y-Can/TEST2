@@ -2,9 +2,26 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: http: https:;">
+    <meta name="theme-color" content="#6366F1">
+    <meta name="description" content="Candy导航 - 全能工具箱，提供多种实用工具">
     <title>Candy导航 - 全能工具箱</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 字体预加载 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com/3.4.14"></script>
+    <script>window.TailwindCSS || document.write('<script src="https://unpkg.com/tailwindcss@3.4.14"><\/script>')</script>
+    
+    <!-- 共享样式 -->
+    <link rel="stylesheet" href="MainFunction/common/styles.css">
+    
+    <!-- 共享工具函数 -->
+    <script src="MainFunction/common/utils.js" defer></script>
     <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
     <script>
         tailwind.config = {
@@ -487,6 +504,15 @@
                         <h4 class="text-lg font-semibold mb-2">网页编辑器</h4>
                         <p class="text-gray-400 text-sm mb-4">HTML/CSS/JS在线编辑</p>
                         <span class="text-xs text-red-400">HTML · CSS</span>
+                    </a>
+                    
+                    <a href="MainFunction/开发工具/算法可视化/index.html" class="glass-card rounded-2xl p-6 block">
+                        <div class="category-icon bg-indigo-500/20 text-indigo-400">
+                            <i class="fa fa-cubes"></i>
+                        </div>
+                        <h4 class="text-lg font-semibold mb-2">算法可视化</h4>
+                        <p class="text-gray-400 text-sm mb-4">排序算法、数据结构动态演示</p>
+                        <span class="text-xs text-indigo-400">算法 · 可视化</span>
                     </a>
                     
                     <a href="MainFunction/其他工具/正则表达式工具.html" class="glass-card rounded-2xl p-6 block">
