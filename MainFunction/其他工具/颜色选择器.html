@@ -119,6 +119,61 @@
               </div>
             </div>
             
+            <!-- 渐变色类型 -->
+            <div>
+              <label class="block text-sm font-medium text-neutral mb-2">渐变色类型</label>
+              <div class="flex space-x-2">
+                <button id="gradientLinear" class="flex-1 py-2 px-3 bg-primary text-white rounded-md text-sm font-medium">
+                  <i class="fa fa-arrows-h mr-1"></i>线性渐变
+                </button>
+                <button id="gradientRadial" class="flex-1 py-2 px-3 bg-gray-200 text-dark rounded-md text-sm font-medium hover:bg-gray-300 transition-smooth">
+                  <i class="fa fa-circle mr-1"></i>径向渐变
+                </button>
+              </div>
+            </div>
+            
+            <!-- 渐变角度 -->
+            <div>
+              <label for="gradientAngle" class="block text-sm font-medium text-neutral mb-1">渐变角度</label>
+              <div class="flex items-center space-x-3">
+                <input 
+                  type="range" 
+                  id="gradientAngle" 
+                  min="0" 
+                  max="360" 
+                  value="135"
+                  class="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                >
+                <span id="gradientAngleValue" class="text-sm font-mono bg-gray-100 px-3 py-1 rounded w-16 text-center">135°</span>
+              </div>
+            </div>
+            
+            <!-- 渐变颜色点 -->
+            <div>
+              <label class="block text-sm font-medium text-neutral mb-2">渐变颜色点</label>
+              <div id="gradientStops" class="space-y-2">
+                <div class="flex items-center space-x-2">
+                  <input type="color" class="w-8 h-8 rounded cursor-pointer stop-color" value="#3B82F6">
+                  <input type="range" class="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer stop-position" min="0" max="100" value="0">
+                  <span class="text-sm font-mono w-10 text-center">0%</span>
+                  <button class="remove-stop-btn text-neutral hover:text-red-500" style="display: none;">
+                    <i class="fa fa-times"></i>
+                  </button>
+                </div>
+                <div class="flex items-center space-x-2">
+                  <input type="color" class="w-8 h-8 rounded cursor-pointer stop-color" value="#8B5CF6">
+                  <input type="range" class="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer stop-position" min="0" max="100" value="100">
+                  <span class="text-sm font-mono w-10 text-center">100%</span>
+                  <button class="remove-stop-btn text-neutral hover:text-red-500" style="display: none;">
+                    <i class="fa fa-times"></i>
+                  </button>
+                </div>
+              </div>
+              <button id="addStopBtn" class="mt-2 w-full py-2 bg-gray-100 hover:bg-gray-200 rounded-md text-sm font-medium transition-smooth flex items-center justify-center">
+                <i class="fa fa-plus mr-1"></i>添加颜色点
+              </button>
+            </div>
+            
             <!-- 重量输入 -->
             <div>
               <label for="weightInput" class="block text-sm font-medium text-neutral mb-1">克重 (g)</label>
@@ -182,6 +237,34 @@
       
       <!-- 右侧：结果区域 -->
       <div class="lg:col-span-2 space-y-6">
+        <!-- 渐变预览 -->
+        <div class="bg-white rounded-xl shadow-soft p-6">
+          <h2 class="text-lg font-semibold mb-4 pb-2 border-b border-gray-100 flex items-center justify-between">
+            <span>渐变预览</span>
+            <button id="copyGradientBtn" class="text-sm text-primary hover:text-primary/80 transition-smooth flex items-center">
+              <i class="fa fa-copy mr-1"></i> 复制CSS
+            </button>
+          </h2>
+          
+          <!-- 渐变预览区域 -->
+          <div class="mb-6">
+            <label class="block text-sm font-medium text-neutral mb-2">渐变效果</label>
+            <div 
+              id="gradientPreview" 
+              class="w-full h-40 md:h-56 rounded-lg border border-gray-200 transition-smooth shadow-inner"
+              style="background: linear-gradient(135deg, #3B82F6 0%, #8B5CF6 100%);"
+            ></div>
+          </div>
+          
+          <!-- 渐变CSS代码 -->
+          <div>
+            <label class="block text-sm font-medium text-neutral mb-2">CSS代码</label>
+            <div class="bg-gray-900 text-green-400 p-3 rounded-lg font-mono text-sm overflow-x-auto">
+              <code id="gradientCode">background: linear-gradient(135deg, #3B82F6 0%, #8B5CF6 100%);</code>
+            </div>
+          </div>
+        </div>
+        
         <!-- 混合结果 -->
         <div class="bg-white rounded-xl shadow-soft p-6">
           <h2 class="text-lg font-semibold mb-4 pb-2 border-b border-gray-100 flex items-center justify-between">
@@ -1154,6 +1237,148 @@
       if (e.key === 'Enter') {
         addColorBtn.click();
       }
+    });
+    
+    // ==================== 渐变色生成器功能 ====================
+    let gradientType = 'linear'; // 'linear' 或 'radial'
+    let gradientAngle = 135;
+    
+    // DOM元素
+    const gradientLinearBtn = document.getElementById('gradientLinear');
+    const gradientRadialBtn = document.getElementById('gradientRadial');
+    const gradientAngleInput = document.getElementById('gradientAngle');
+    const gradientAngleValue = document.getElementById('gradientAngleValue');
+    const gradientStops = document.getElementById('gradientStops');
+    const addStopBtn = document.getElementById('addStopBtn');
+    const gradientPreview = document.getElementById('gradientPreview');
+    const gradientCode = document.getElementById('gradientCode');
+    const copyGradientBtn = document.getElementById('copyGradientBtn');
+    
+    // 切换渐变类型
+    gradientLinearBtn.addEventListener('click', () => {
+      gradientType = 'linear';
+      gradientLinearBtn.classList.add('bg-primary', 'text-white');
+      gradientLinearBtn.classList.remove('bg-gray-200', 'text-dark');
+      gradientRadialBtn.classList.add('bg-gray-200', 'text-dark');
+      gradientRadialBtn.classList.remove('bg-primary', 'text-white');
+      updateGradient();
+    });
+    
+    gradientRadialBtn.addEventListener('click', () => {
+      gradientType = 'radial';
+      gradientRadialBtn.classList.add('bg-primary', 'text-white');
+      gradientRadialBtn.classList.remove('bg-gray-200', 'text-dark');
+      gradientLinearBtn.classList.add('bg-gray-200', 'text-dark');
+      gradientLinearBtn.classList.remove('bg-primary', 'text-white');
+      updateGradient();
+    });
+    
+    // 渐变角度变化
+    gradientAngleInput.addEventListener('input', () => {
+      gradientAngle = parseInt(gradientAngleInput.value);
+      gradientAngleValue.textContent = gradientAngle + '°';
+      updateGradient();
+    });
+    
+    // 添加颜色点
+    addStopBtn.addEventListener('click', () => {
+      const stopCount = gradientStops.children.length;
+      if (stopCount >= 6) {
+        showNotification('最多支持6个颜色点', 'error');
+        return;
+      }
+      
+      const newStop = document.createElement('div');
+      newStop.className = 'flex items-center space-x-2';
+      
+      // 生成随机颜色
+      const randomColor = '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0');
+      
+      // 计算位置（均匀分布）
+      const position = Math.round((stopCount / (stopCount + 1)) * 100);
+      
+      newStop.innerHTML = `
+        <input type="color" class="w-8 h-8 rounded cursor-pointer stop-color" value="${randomColor}">
+        <input type="range" class="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer stop-position" min="0" max="100" value="${position}">
+        <span class="text-sm font-mono w-10 text-center">${position}%</span>
+        <button class="remove-stop-btn text-neutral hover:text-red-500">
+          <i class="fa fa-times"></i>
+        </button>
+      `;
+      
+      gradientStops.appendChild(newStop);
+      updateGradient();
+      
+      // 添加事件监听
+      attachStopEvents(newStop);
+    });
+    
+    // 为颜色点添加事件监听
+    function attachStopEvents(stopElement) {
+      const colorInput = stopElement.querySelector('.stop-color');
+      const positionInput = stopElement.querySelector('.stop-position');
+      const positionDisplay = stopElement.querySelector('span');
+      const removeBtn = stopElement.querySelector('.remove-stop-btn');
+      
+      colorInput.addEventListener('input', updateGradient);
+      
+      positionInput.addEventListener('input', () => {
+        positionDisplay.textContent = positionInput.value + '%';
+        updateGradient();
+      });
+      
+      removeBtn.addEventListener('click', () => {
+        const stopCount = gradientStops.children.length;
+        if (stopCount <= 2) {
+          showNotification('至少需要2个颜色点', 'error');
+          return;
+        }
+        gradientStops.removeChild(stopElement);
+        updateGradient();
+      });
+    }
+    
+    // 初始化现有颜色点的事件监听
+    document.querySelectorAll('#gradientStops > div').forEach(attachStopEvents);
+    
+    // 更新渐变预览和代码
+    function updateGradient() {
+      const stops = gradientStops.querySelectorAll('.stop-color');
+      const positions = gradientStops.querySelectorAll('.stop-position');
+      
+      const stopValues = [];
+      for (let i = 0; i < stops.length; i++) {
+        stopValues.push({
+          color: stops[i].value,
+          position: positions[i].value
+        });
+      }
+      
+      // 按位置排序
+      stopValues.sort((a, b) => parseInt(a.position) - parseInt(b.position));
+      
+      // 生成CSS代码
+      let cssCode;
+      if (gradientType === 'linear') {
+        const stopsStr = stopValues.map(s => `${s.color} ${s.position}%`).join(', ');
+        cssCode = `background: linear-gradient(${gradientAngle}deg, ${stopsStr});`;
+        gradientPreview.style.background = `linear-gradient(${gradientAngle}deg, ${stopsStr})`;
+      } else {
+        const stopsStr = stopValues.map(s => `${s.color} ${s.position}%`).join(', ');
+        cssCode = `background: radial-gradient(circle, ${stopsStr});`;
+        gradientPreview.style.background = `radial-gradient(circle, ${stopsStr})`;
+      }
+      
+      gradientCode.textContent = cssCode;
+    }
+    
+    // 复制渐变代码
+    copyGradientBtn.addEventListener('click', () => {
+      navigator.clipboard.writeText(gradientCode.textContent).then(() => {
+        showNotification('已复制渐变代码');
+      }).catch(err => {
+        showNotification('复制失败', 'error');
+      });
     });
   </script>
 </body>

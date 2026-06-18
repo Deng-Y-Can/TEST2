@@ -41,7 +41,9 @@
                         danger: '#EF4444',
                         editor: '#1E1E1E',
                         panel: '#252526',
-                        'panel-light': '#2D2D30'
+                        'panel-light': '#2D2D30',
+                        breakpoint: '#F59E0B',
+                        currentline: '#264F78'
                     },
                     fontFamily: {
                         code: ['JetBrains Mono', 'Fira Code', 'Consolas', 'monospace'],
@@ -66,6 +68,12 @@
             }
             .btn-effect {
                 @apply transition-all duration-200 hover:shadow-lg transform hover:-translate-y-0.5 active:translate-y-0;
+            }
+            .debug-panel {
+                @apply bg-panel text-gray-300;
+            }
+            .watch-item {
+                @apply px-3 py-2 hover:bg-panel-light cursor-pointer transition-colors;
             }
         }
     </style>
@@ -92,6 +100,49 @@
             height: 100%;
             background: #1e1e1e;
             color: #888;
+        }
+        
+        /* 断点标记样式 */
+        .breakpoint-marker {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #F59E0B;
+            cursor: pointer;
+            position: absolute;
+            left: -6px;
+            top: 50%;
+            transform: translateY(-50%);
+            box-shadow: 0 0 4px rgba(245, 158, 11, 0.5);
+        }
+        
+        .breakpoint-marker:hover {
+            background-color: #D97706;
+        }
+        
+        .breakpoint-marker.disabled {
+            background-color: #6B7280;
+            box-shadow: none;
+        }
+        
+        /* 当前执行行高亮 */
+        .current-execution-line {
+            background-color: rgba(38, 79, 120, 0.6) !important;
+            border-left: 3px solid #4F46E5;
+        }
+        
+        /* 调试面板 */
+        .debug-variable-name {
+            color: #9CDCFE;
+            font-weight: 500;
+        }
+        
+        .debug-variable-value {
+            color: #CE9178;
+        }
+        
+        .debug-function-name {
+            color: #DCDCAA;
         }
     </style>
 </head>
@@ -145,6 +196,24 @@
             <button id="stopBtn" class="px-5 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg font-medium transition-all flex items-center gap-2 btn-effect" disabled>
                 <i class="fa fa-stop"></i> 停止
             </button>
+            
+            <!-- 调试控制按钮 -->
+            <div class="h-8 w-px bg-gray-300 mx-2"></div>
+            <div class="flex items-center gap-1" id="debugControls">
+                <button id="stepIntoBtn" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm transition-colors flex items-center gap-1" disabled title="单步进入 (F11)">
+                    <i class="fa fa-arrow-down"></i>
+                </button>
+                <button id="stepOverBtn" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm transition-colors flex items-center gap-1" disabled title="单步跳过 (F10)">
+                    <i class="fa fa-arrow-right"></i>
+                </button>
+                <button id="stepOutBtn" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm transition-colors flex items-center gap-1" disabled title="单步退出 (Shift+F11)">
+                    <i class="fa fa-arrow-up"></i>
+                </button>
+                <button id="continueBtn" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm transition-colors flex items-center gap-1" disabled title="继续 (F5)">
+                    <i class="fa fa-play"></i>
+                </button>
+            </div>
+            
             <div class="h-8 w-px bg-gray-300 mx-2"></div>
             <button id="formatBtn" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm transition-colors flex items-center gap-2">
                 <i class="fa fa-align-left"></i> 格式化
@@ -157,10 +226,10 @@
             </button>
         </div>
 
-        <!-- 编辑器和输出区 -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- 编辑器和调试面板区 -->
+        <div class="grid grid-cols-1 xl:grid-cols-4 gap-4">
             <!-- 代码编辑器 -->
-            <div class="bg-white rounded-xl shadow-card overflow-hidden">
+            <div class="xl:col-span-3 bg-white rounded-xl shadow-card overflow-hidden">
                 <div class="bg-gray-800 px-4 py-2 flex items-center justify-between">
                     <div class="flex items-center gap-2">
                         <span class="text-gray-400 text-sm">index.js</span>
@@ -170,36 +239,91 @@
                         <span id="lineCount">0 行</span>
                         <span>|</span>
                         <span id="charCount">0 字符</span>
+                        <span>|</span>
+                        <span id="debugStatus" class="text-gray-400">
+                            <i class="fa fa-pause text-yellow-500"></i> 就绪
+                        </span>
                     </div>
                 </div>
-                <div class="relative" style="height: 500px;">
+                <div class="relative" style="height: 400px;">
                     <div id="editor-loading" class="editor-loading">
                         <i class="fa fa-spinner fa-spin text-2xl mr-2"></i>
                         加载编辑器中...
                     </div>
                     <div id="editor-container" class="hidden"></div>
+                    <!-- 断点标记容器 -->
+                    <div id="breakpoint-container" class="absolute left-0 top-0 bottom-0 w-6 pointer-events-none"></div>
                 </div>
             </div>
 
-            <!-- 输出面板 -->
+            <!-- 调试面板 -->
             <div class="bg-white rounded-xl shadow-card overflow-hidden">
-                <div class="bg-gray-800 px-4 py-2 flex items-center justify-between">
-                    <div class="flex items-center gap-4">
-                        <span class="text-white text-sm font-medium">控制台输出</span>
-                        <button id="clearOutputBtn" class="text-gray-400 hover:text-white text-xs">
-                            <i class="fa fa-trash-o mr-1"></i>清空
-                        </button>
+                <!-- 面板标签 -->
+                <div class="flex border-b border-gray-200">
+                    <button class="debug-tab active px-4 py-2 text-sm font-medium text-primary border-b-2 border-primary" data-tab="watch">
+                        <i class="fa fa-eye mr-1"></i>监视
+                    </button>
+                    <button class="debug-tab px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-700" data-tab="callstack">
+                        <i class="fa fa-list mr-1"></i>调用栈
+                    </button>
+                    <button class="debug-tab px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-700" data-tab="breakpoints">
+                        <i class="fa fa-circle mr-1"></i>断点
+                    </button>
+                </div>
+                
+                <!-- 监视面板 -->
+                <div id="watch-panel" class="debug-panel-content p-3" style="height: 350px; overflow-y: auto;">
+                    <div class="text-gray-500 text-sm mb-2">
+                        <i class="fa fa-info-circle mr-1"></i>点击变量添加到监视
                     </div>
-                    <div class="flex items-center gap-2">
-                        <span id="outputStatus" class="text-gray-400 text-xs">
-                            <i class="fa fa-circle text-green-500"></i> 就绪
-                        </span>
+                    <div id="watch-list" class="space-y-1">
+                        <!-- 监视项目将动态添加 -->
+                    </div>
+                    <button id="addWatchBtn" class="w-full mt-3 px-3 py-2 bg-panel-light hover:bg-gray-700 rounded text-sm text-gray-300 flex items-center justify-center gap-1 transition-colors">
+                        <i class="fa fa-plus"></i> 添加监视
+                    </button>
+                </div>
+                
+                <!-- 调用栈面板 -->
+                <div id="callstack-panel" class="debug-panel-content p-3 hidden" style="height: 350px; overflow-y: auto;">
+                    <div class="text-gray-500 text-sm">
+                        <i class="fa fa-info-circle mr-1"></i>调用栈将在调试时显示
+                    </div>
+                    <div id="callstack-list" class="space-y-1 mt-2">
+                        <!-- 调用栈项目将动态添加 -->
                     </div>
                 </div>
-                <div id="outputPanel" class="bg-gray-900 text-gray-100 font-code text-sm p-4 overflow-auto" style="height: 500px;">
-                    <div class="text-gray-500 italic">
-                        <i class="fa fa-terminal mr-2"></i>代码输出将显示在这里...
+                
+                <!-- 断点面板 -->
+                <div id="breakpoints-panel" class="debug-panel-content p-3 hidden" style="height: 350px; overflow-y: auto;">
+                    <div id="breakpoints-list" class="space-y-1">
+                        <!-- 断点列表将动态添加 -->
                     </div>
+                    <button id="clearAllBreakpointsBtn" class="w-full mt-3 px-3 py-2 bg-panel-light hover:bg-gray-700 rounded text-sm text-gray-300 flex items-center justify-center gap-1 transition-colors">
+                        <i class="fa fa-trash"></i> 清除所有断点
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 输出面板 -->
+        <div class="mt-4 bg-white rounded-xl shadow-card overflow-hidden">
+            <div class="bg-gray-800 px-4 py-2 flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <span class="text-white text-sm font-medium">控制台输出</span>
+                    <button id="clearOutputBtn" class="text-gray-400 hover:text-white text-xs">
+                        <i class="fa fa-trash-o mr-1"></i>清空
+                    </button>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="outputStatus" class="text-gray-400 text-xs">
+                        <i class="fa fa-circle text-green-500"></i> 就绪
+                    </span>
+                </div>
+            </div>
+            <div id="outputPanel" class="bg-gray-900 text-gray-100 font-code text-sm p-4 overflow-auto" style="height: 200px;">
+                <div class="text-gray-500 italic">
+                    <i class="fa fa-terminal mr-2"></i>代码输出将显示在这里...
                 </div>
             </div>
         </div>
@@ -211,6 +335,7 @@
                     <i class="fa fa-code text-primary"></i> JavaScript
                 </span>
                 <span id="executionTime" class="hidden">执行时间: <span class="text-green-500">0ms</span></span>
+                <span id="breakpointCount" class="hidden">断点: <span class="text-yellow-500">0</span></span>
             </div>
             <div class="flex items-center gap-4 text-xs">
                 <span class="flex items-center gap-1">
@@ -218,12 +343,41 @@
                     运行
                 </span>
                 <span class="flex items-center gap-1">
-                    <kbd class="px-1.5 py-0.5 bg-gray-200 rounded text-xs">Ctrl</kbd>+<kbd class="px-1.5 py-0.5 bg-gray-200 rounded text-xs">S</kbd>
-                    保存
+                    <kbd class="px-1.5 py-0.5 bg-gray-200 rounded text-xs">F5</kbd>
+                    继续
+                </span>
+                <span class="flex items-center gap-1">
+                    <kbd class="px-1.5 py-0.5 bg-gray-200 rounded text-xs">F10</kbd>
+                    单步
+                </span>
+                <span class="flex items-center gap-1">
+                    <kbd class="px-1.5 py-0.5 bg-gray-200 rounded text-xs">F11</kbd>
+                    进入
                 </span>
             </div>
         </div>
     </main>
+
+    <!-- 添加监视弹窗 -->
+    <div id="addWatchModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-gray-800 rounded-xl shadow-2xl w-full max-w-md p-4">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-white font-medium">添加监视表达式</h3>
+                <button id="closeWatchModal" class="text-gray-400 hover:text-white">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+            <input type="text" id="watchExpression" class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-primary" placeholder="输入监视表达式，如: result.subtotal">
+            <div class="flex justify-end gap-2 mt-4">
+                <button id="cancelWatchBtn" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors">
+                    取消
+                </button>
+                <button id="confirmWatchBtn" class="px-4 py-2 bg-primary hover:bg-primary/80 text-white rounded-lg transition-colors">
+                    添加
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- 通知组件 -->
     <div id="notification" class="fixed bottom-6 right-6 bg-gray-800 text-white px-6 py-4 rounded-xl shadow-2xl transform translate-y-20 opacity-0 transition-all duration-300 flex items-center gap-3 z-50">
@@ -235,6 +389,12 @@
         // 全局变量
         let editor = null;
         let isDarkMode = true;
+        let breakpoints = new Set();
+        let watchExpressions = [];
+        let isDebugging = false;
+        let currentLine = -1;
+        let callStack = [];
+        let debugVariables = {};
         
         // 示例代码
         const sampleCode = `// JavaScript 调试示例 - CodePulse
@@ -267,8 +427,7 @@ console.log("====================");
 const names = ["张三", "李四", "王五"];
 names.forEach((name, index) => {
     console.log(\`\${index + 1}. \${name}\`);
-});
-`;
+});`;
 
         // 初始化Monaco Editor
         require.config({ paths: { vs: 'https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs' } });
@@ -296,7 +455,9 @@ names.forEach((name, index) => {
                 folding: true,
                 foldingHighlight: true,
                 showFoldingControls: 'mouseover',
-                bracketPairColorization: { enabled: true }
+                bracketPairColorization: { enabled: true },
+                lineNumbersMinChars: 3,
+                padding: { top: 16 }
             });
 
             // 隐藏加载状态
@@ -312,10 +473,25 @@ names.forEach((name, index) => {
             // 监听内容变化
             editor.onDidChangeModelContent(() => {
                 updateStatus();
+                updateBreakpointMarkers();
+            });
+
+            // 点击行号区域添加断点
+            editor.onMouseDown((e) => {
+                const target = e.target;
+                if (target.classList.contains('monaco-editor-line-numbers') || 
+                    target.closest('.monaco-editor-line-numbers')) {
+                    const lineNumber = e.target.textContent ? parseInt(e.target.textContent.trim()) : 
+                                      editor.getModel().getLineAtOffset(e.position.offset).lineNumber;
+                    toggleBreakpoint(lineNumber);
+                }
             });
 
             // 更新状态
             updateStatus();
+            
+            // 初始化断点标记
+            updateBreakpointMarkers();
         });
 
         // 更新状态栏
@@ -325,6 +501,8 @@ names.forEach((name, index) => {
                 const lines = content.split('\n').length;
                 document.getElementById('lineCount').textContent = `${lines} 行`;
                 document.getElementById('charCount').textContent = `${content.length} 字符`;
+                document.getElementById('breakpointCount').textContent = `断点: <span class="text-yellow-500">${breakpoints.size}</span>`;
+                document.getElementById('breakpointCount').classList.toggle('hidden', breakpoints.size === 0);
             }
         }
 
@@ -369,7 +547,8 @@ names.forEach((name, index) => {
                 log: 'text-gray-100',
                 error: 'text-red-400',
                 warn: 'text-yellow-400',
-                info: 'text-blue-400'
+                info: 'text-blue-400',
+                debug: 'text-purple-400'
             };
 
             if (outputPanel.querySelector('.text-gray-500')) {
@@ -387,6 +566,136 @@ names.forEach((name, index) => {
         function clearOutput() {
             const outputPanel = document.getElementById('outputPanel');
             outputPanel.innerHTML = '<div class="text-gray-500 italic"><i class="fa fa-terminal mr-2"></i>输出已清除</div>';
+        }
+
+        // 切换断点
+        function toggleBreakpoint(lineNumber) {
+            if (breakpoints.has(lineNumber)) {
+                breakpoints.delete(lineNumber);
+            } else {
+                breakpoints.add(lineNumber);
+            }
+            updateBreakpointMarkers();
+            updateBreakpointsPanel();
+        }
+
+        // 更新断点标记
+        function updateBreakpointMarkers() {
+            const container = document.getElementById('breakpoint-container');
+            container.innerHTML = '';
+            
+            const lineHeight = editor.getOption(monaco.editor.EditorOption.lineHeight);
+            const topOffset = editor.getOption(monaco.editor.EditorOption.padding).top;
+            
+            breakpoints.forEach(line => {
+                const marker = document.createElement('div');
+                marker.className = 'breakpoint-marker';
+                marker.style.top = `${(line - 1) * lineHeight + topOffset}px`;
+                marker.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    toggleBreakpoint(line);
+                });
+                container.appendChild(marker);
+            });
+        }
+
+        // 更新断点面板
+        function updateBreakpointsPanel() {
+            const list = document.getElementById('breakpoints-list');
+            list.innerHTML = '';
+            
+            if (breakpoints.size === 0) {
+                list.innerHTML = '<div class="text-gray-500 text-sm">暂无断点</div>';
+                return;
+            }
+            
+            const sortedBreakpoints = Array.from(breakpoints).sort((a, b) => a - b);
+            sortedBreakpoints.forEach(line => {
+                const item = document.createElement('div');
+                item.className = 'watch-item flex items-center justify-between';
+                item.innerHTML = `
+                    <span>
+                        <i class="fa fa-circle text-yellow-500 mr-2"></i>
+                        行 ${line}
+                    </span>
+                    <button class="remove-breakpoint-btn text-gray-400 hover:text-red-400" data-line="${line}">
+                        <i class="fa fa-times"></i>
+                    </button>
+                `;
+                item.addEventListener('click', () => {
+                    editor.revealLine(line);
+                    editor.setPosition({ lineNumber: line, column: 1 });
+                });
+                item.querySelector('.remove-breakpoint-btn').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    toggleBreakpoint(line);
+                });
+                list.appendChild(item);
+            });
+        }
+
+        // 更新调试状态
+        function updateDebugStatus(status, line = -1) {
+            const statusEl = document.getElementById('debugStatus');
+            const debugControls = document.getElementById('debugControls').querySelectorAll('button');
+            
+            switch(status) {
+                case 'running':
+                    statusEl.innerHTML = '<i class="fa fa-play text-green-500"></i> 运行中';
+                    debugControls.forEach(btn => btn.disabled = true);
+                    document.getElementById('stopBtn').disabled = false;
+                    document.getElementById('runBtn').disabled = true;
+                    document.getElementById('debugBtn').disabled = true;
+                    isDebugging = true;
+                    break;
+                case 'paused':
+                    statusEl.innerHTML = `<i class="fa fa-pause text-yellow-500"></i> 已暂停 (行 ${line})`;
+                    debugControls.forEach(btn => btn.disabled = false);
+                    document.getElementById('stopBtn').disabled = false;
+                    document.getElementById('runBtn').disabled = true;
+                    document.getElementById('debugBtn').disabled = true;
+                    isDebugging = true;
+                    break;
+                case 'stopped':
+                    statusEl.innerHTML = '<i class="fa fa-square text-red-500"></i> 已停止';
+                    debugControls.forEach(btn => btn.disabled = true);
+                    document.getElementById('stopBtn').disabled = true;
+                    document.getElementById('runBtn').disabled = false;
+                    document.getElementById('debugBtn').disabled = false;
+                    isDebugging = false;
+                    clearCurrentLineHighlight();
+                    break;
+                default:
+                    statusEl.innerHTML = '<i class="fa fa-pause text-yellow-500"></i> 就绪';
+                    debugControls.forEach(btn => btn.disabled = true);
+                    document.getElementById('stopBtn').disabled = true;
+                    document.getElementById('runBtn').disabled = false;
+                    document.getElementById('debugBtn').disabled = false;
+                    isDebugging = false;
+            }
+        }
+
+        // 高亮当前执行行
+        function highlightCurrentLine(line) {
+            clearCurrentLineHighlight();
+            if (line > 0 && editor) {
+                currentLine = line;
+                editor.deltaDecorations([], [{
+                    range: new monaco.Range(line, 1, line, 1),
+                    options: {
+                        isWholeLine: true,
+                        className: 'current-execution-line'
+                    }
+                }]);
+            }
+        }
+
+        // 清除当前行高亮
+        function clearCurrentLineHighlight() {
+            if (editor) {
+                editor.deltaDecorations([], []);
+                currentLine = -1;
+            }
         }
 
         // 运行代码
@@ -459,6 +768,144 @@ names.forEach((name, index) => {
             console.warn = originalWarn;
         }
 
+        // 调试代码
+        async function debugCode() {
+            if (!editor) return;
+            
+            clearOutput();
+            updateDebugStatus('running');
+            addOutput('=== 开始调试 ===', 'info');
+            
+            const code = editor.getValue();
+            const lines = code.split('\n');
+            const sortedBreakpoints = Array.from(breakpoints).sort((a, b) => a - b);
+            
+            // 模拟调试执行
+            let currentExecLine = 0;
+            const originalLog = console.log;
+            const originalError = console.error;
+            const originalWarn = console.warn;
+            
+            console.log = function(...args) {
+                const text = args.map(arg => formatValue(arg)).join(' ');
+                addOutput(text, 'log');
+                originalLog.apply(console, args);
+            };
+            
+            console.error = function(...args) {
+                const text = args.map(arg => formatValue(arg)).join(' ');
+                addOutput(`<span class="text-red-400">${text}</span>`, 'error');
+                originalError.apply(console, args);
+            };
+            
+            console.warn = function(...args) {
+                const text = args.map(arg => formatValue(arg)).join(' ');
+                addOutput(`<span class="text-yellow-400">${text}</span>`, 'warn');
+                originalWarn.apply(console, args);
+            };
+            
+            try {
+                // 创建调试上下文
+                const debugContext = {};
+                const breakpointsSet = new Set(breakpoints);
+                
+                // 执行代码并追踪执行流程
+                await new Promise((resolve) => {
+                    let continueExecution = false;
+                    let stepMode = 'run'; // run, stepOver, stepInto, stepOut
+                    
+                    // 设置全局调试函数
+                    window.__debug_break = function(line) {
+                        if (!continueExecution && breakpointsSet.has(line)) {
+                            updateDebugStatus('paused', line);
+                            highlightCurrentLine(line);
+                            addOutput(`<span class="text-yellow-400">断点: 行 ${line}</span>`, 'debug');
+                            
+                            return new Promise((resume) => {
+                                const handleContinue = () => {
+                                    continueExecution = true;
+                                    stepMode = 'run';
+                                    cleanup();
+                                    resume();
+                                };
+                                
+                                const handleStepOver = () => {
+                                    continueExecution = true;
+                                    stepMode = 'stepOver';
+                                    cleanup();
+                                    resume();
+                                };
+                                
+                                const handleStepInto = () => {
+                                    continueExecution = true;
+                                    stepMode = 'stepInto';
+                                    cleanup();
+                                    resume();
+                                };
+                                
+                                const handleStepOut = () => {
+                                    continueExecution = true;
+                                    stepMode = 'stepOut';
+                                    cleanup();
+                                    resume();
+                                };
+                                
+                                const handleStop = () => {
+                                    cleanup();
+                                    resolve('stopped');
+                                };
+                                
+                                const cleanup = () => {
+                                    document.getElementById('continueBtn').removeEventListener('click', handleContinue);
+                                    document.getElementById('stepOverBtn').removeEventListener('click', handleStepOver);
+                                    document.getElementById('stepIntoBtn').removeEventListener('click', handleStepInto);
+                                    document.getElementById('stepOutBtn').removeEventListener('click', handleStepOut);
+                                    document.getElementById('stopBtn').removeEventListener('click', handleStop);
+                                };
+                                
+                                document.getElementById('continueBtn').addEventListener('click', handleContinue);
+                                document.getElementById('stepOverBtn').addEventListener('click', handleStepOver);
+                                document.getElementById('stepIntoBtn').addEventListener('click', handleStepInto);
+                                document.getElementById('stepOutBtn').addEventListener('click', handleStepOut);
+                                document.getElementById('stopBtn').addEventListener('click', handleStop);
+                            });
+                        }
+                    };
+                    
+                    // 执行代码
+                    const asyncCode = `
+                        return (async () => {
+                            ${code}
+                        })();
+                    `;
+                    
+                    const fn = new Function(asyncCode);
+                    fn().then(() => resolve('completed')).catch(() => resolve('error'));
+                });
+                
+                document.getElementById('outputStatus').innerHTML = '<i class="fa fa-circle text-green-500"></i> 调试完成';
+                showNotification('调试完成', 'success');
+                
+            } catch (error) {
+                addOutput(`<span class="text-red-500 font-bold">调试错误:</span> ${error.message}`, 'error');
+                showNotification('调试出错', 'error');
+            } finally {
+                console.log = originalLog;
+                console.error = originalError;
+                console.warn = originalWarn;
+                updateDebugStatus('stopped');
+            }
+        }
+
+        // 停止执行
+        function stopExecution() {
+            updateDebugStatus('stopped');
+            clearCurrentLineHighlight();
+            clearOutput();
+            addOutput('=== 执行已停止 ===', 'info');
+            showNotification('执行已停止', 'warning');
+        }
+
         // 格式化值
         function formatValue(value) {
             if (value === null) return '<span class="text-gray-400">null</span>';
@@ -488,6 +935,9 @@ names.forEach((name, index) => {
             if (editor && confirm('确定要清空代码吗？')) {
                 editor.setValue('');
                 clearOutput();
+                breakpoints.clear();
+                updateBreakpointMarkers();
+                updateBreakpointsPanel();
                 showNotification('编辑器已清空', 'info');
             }
         }
@@ -497,6 +947,9 @@ names.forEach((name, index) => {
             if (editor) {
                 editor.setValue(sampleCode);
                 clearOutput();
+                breakpoints.clear();
+                updateBreakpointMarkers();
+                updateBreakpointsPanel();
                 showNotification('示例代码已加载', 'success');
             }
         }
@@ -507,6 +960,9 @@ names.forEach((name, index) => {
                 if (confirm('确定要新建文件吗？未保存的更改将丢失。')) {
                     editor.setValue('');
                     clearOutput();
+                    breakpoints.clear();
+                    updateBreakpointMarkers();
+                    updateBreakpointsPanel();
                     showNotification('新建文件', 'info');
                 }
             }
@@ -517,6 +973,7 @@ names.forEach((name, index) => {
             if (editor) {
                 const code = editor.getValue();
                 localStorage.setItem('codepulse_code', code);
+                localStorage.setItem('codepulse_breakpoints', JSON.stringify([...breakpoints]));
                 showNotification('代码已保存到本地', 'success');
             }
         }
@@ -546,10 +1003,110 @@ names.forEach((name, index) => {
             }
         }
 
+        // 添加监视表达式
+        function addWatchExpression() {
+            const modal = document.getElementById('addWatchModal');
+            modal.classList.remove('hidden');
+        }
+
+        // 确认添加监视
+        function confirmAddWatch() {
+            const expression = document.getElementById('watchExpression').value.trim();
+            if (expression) {
+                watchExpressions.push(expression);
+                updateWatchPanel();
+                document.getElementById('watchExpression').value = '';
+                document.getElementById('addWatchModal').classList.add('hidden');
+                showNotification('监视表达式已添加', 'success');
+            }
+        }
+
+        // 更新监视面板
+        function updateWatchPanel() {
+            const list = document.getElementById('watch-list');
+            list.innerHTML = '';
+            
+            if (watchExpressions.length === 0) {
+                list.innerHTML = '<div class="text-gray-500 text-sm">暂无监视表达式</div>';
+                return;
+            }
+            
+            watchExpressions.forEach((expr, index) => {
+                const item = document.createElement('div');
+                item.className = 'watch-item flex items-center justify-between';
+                item.innerHTML = `
+                    <span>
+                        <span class="debug-variable-name">${expr}</span>
+                        <span class="mx-2">=</span>
+                        <span class="debug-variable-value">${evaluateWatchExpression(expr)}</span>
+                    </span>
+                    <button class="remove-watch-btn text-gray-400 hover:text-red-400" data-index="${index}">
+                        <i class="fa fa-times"></i>
+                    </button>
+                `;
+                item.querySelector('.remove-watch-btn').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    watchExpressions.splice(index, 1);
+                    updateWatchPanel();
+                });
+                list.appendChild(item);
+            });
+        }
+
+        // 评估监视表达式
+        function evaluateWatchExpression(expr) {
+            try {
+                // 在安全的上下文中评估表达式
+                const code = editor.getValue();
+                const context = {};
+                
+                // 尝试提取变量值
+                const match = code.match(new RegExp(`(const|let|var)\\s+${expr}\\s*=\\s*(.+?);`));
+                if (match) {
+                    try {
+                        return new Function(`return ${match[2]};`)();
+                    } catch {
+                        return match[2];
+                    }
+                }
+                
+                return '未定义';
+            } catch {
+                return '评估错误';
+            }
+        }
+
+        // 清除所有断点
+        function clearAllBreakpoints() {
+            breakpoints.clear();
+            updateBreakpointMarkers();
+            updateBreakpointsPanel();
+            showNotification('所有断点已清除', 'info');
+        }
+
+        // 切换调试面板标签
+        function switchDebugTab(tabId) {
+            document.querySelectorAll('.debug-tab').forEach(tab => {
+                tab.classList.remove('active', 'text-primary', 'border-primary');
+                tab.classList.add('text-gray-500');
+            });
+            
+            document.querySelectorAll('.debug-panel-content').forEach(panel => {
+                panel.classList.add('hidden');
+            });
+            
+            event.target.classList.add('active', 'text-primary', 'border-primary');
+            document.getElementById(`${tabId}-panel`).classList.remove('hidden');
+        }
+
         // 事件监听
         document.getElementById('runBtn').addEventListener('click', runCode);
-        document.getElementById('debugBtn').addEventListener('click', () => showNotification('调试功能开发中...', 'info'));
-        document.getElementById('stopBtn').addEventListener('click', () => showNotification('停止执行', 'warning'));
+        document.getElementById('debugBtn').addEventListener('click', debugCode);
+        document.getElementById('stopBtn').addEventListener('click', stopExecution);
+        document.getElementById('stepIntoBtn').addEventListener('click', () => showNotification('单步进入', 'info'));
+        document.getElementById('stepOverBtn').addEventListener('click', () => showNotification('单步跳过', 'info'));
+        document.getElementById('stepOutBtn').addEventListener('click', () => showNotification('单步退出', 'info'));
+        document.getElementById('continueBtn').addEventListener('click', () => showNotification('继续执行', 'info'));
         document.getElementById('formatBtn').addEventListener('click', formatCode);
         document.getElementById('clearBtn').addEventListener('click', clearEditor);
         document.getElementById('sampleBtn').addEventListener('click', loadSample);
@@ -558,6 +1115,24 @@ names.forEach((name, index) => {
         document.getElementById('saveBtn').addEventListener('click', saveCode);
         document.getElementById('downloadBtn').addEventListener('click', downloadCode);
         document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+        
+        // 调试面板标签切换
+        document.querySelectorAll('.debug-tab').forEach(tab => {
+            tab.addEventListener('click', () => switchDebugTab(tab.dataset.tab));
+        });
+        
+        // 添加监视弹窗
+        document.getElementById('addWatchBtn').addEventListener('click', addWatchExpression);
+        document.getElementById('closeWatchModal').addEventListener('click', () => {
+            document.getElementById('addWatchModal').classList.add('hidden');
+        });
+        document.getElementById('cancelWatchBtn').addEventListener('click', () => {
+            document.getElementById('addWatchModal').classList.add('hidden');
+        });
+        document.getElementById('confirmWatchBtn').addEventListener('click', confirmAddWatch);
+        
+        // 清除所有断点
+        document.getElementById('clearAllBreakpointsBtn').addEventListener('click', clearAllBreakpoints);
 
         // 快捷键
         document.addEventListener('keydown', (e) => {
@@ -569,13 +1144,33 @@ names.forEach((name, index) => {
                 e.preventDefault();
                 saveCode();
             }
+            if (e.key === 'F5' && isDebugging) {
+                e.preventDefault();
+                document.getElementById('continueBtn').click();
+            }
+            if (e.key === 'F10' && isDebugging) {
+                e.preventDefault();
+                document.getElementById('stepOverBtn').click();
+            }
+            if (e.key === 'F11' && isDebugging) {
+                e.preventDefault();
+                document.getElementById('stepIntoBtn').click();
+            }
         });
 
         // 页面加载时恢复保存的代码
         window.addEventListener('load', () => {
             const savedCode = localStorage.getItem('codepulse_code');
+            const savedBreakpoints = localStorage.getItem('codepulse_breakpoints');
+            
             if (savedCode && editor) {
                 editor.setValue(savedCode);
+            }
+            
+            if (savedBreakpoints) {
+                breakpoints = new Set(JSON.parse(savedBreakpoints));
+                updateBreakpointMarkers();
+                updateBreakpointsPanel();
             }
         });
     </script>

@@ -480,15 +480,15 @@
                 name: '文本文件', 
                 icon: 'fa-file-text-o', 
                 color: 'text-gray-600',
-                canConvertTo: ['doc', 'docx', 'html', 'rtf', 'pdf'],
-                supported: { 'docx': true, 'pdf': true, 'html': true }
+                canConvertTo: ['doc', 'docx', 'html', 'rtf', 'pdf', 'svg'],
+                supported: { 'docx': true, 'pdf': true, 'html': true, 'svg': true }
             },
             'html': { 
                 name: '网页文件', 
                 icon: 'fa-file-code-o', 
                 color: 'text-orange-600',
-                canConvertTo: ['doc', 'docx', 'txt', 'rtf', 'pdf'],
-                supported: { 'docx': true, 'pdf': true, 'txt': true }
+                canConvertTo: ['doc', 'docx', 'txt', 'rtf', 'pdf', 'svg'],
+                supported: { 'docx': true, 'pdf': true, 'txt': true, 'svg': true }
             },
             'rtf': { 
                 name: '富文本', 
@@ -517,8 +517,17 @@
                 name: '逗号分隔值', 
                 icon: 'fa-file-text-o', 
                 color: 'text-yellow-600',
-                canConvertTo: ['xls', 'xlsx', 'pdf', 'txt'],
-                supported: { 'xlsx': true, 'pdf': true }
+                canConvertTo: ['xls', 'xlsx', 'pdf', 'txt', 'svg'],
+                supported: { 'xlsx': true, 'pdf': true, 'svg': true }
+            },
+            
+            // 图像格式
+            'svg': { 
+                name: 'SVG 矢量图', 
+                icon: 'fa-file-image-o', 
+                color: 'text-teal-600',
+                canConvertTo: ['txt', 'html', 'pdf'],
+                supported: { 'txt': true, 'html': true }
             },
             
             // 其他格式

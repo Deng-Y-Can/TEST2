@@ -171,8 +171,54 @@
                 </div>
 
                 <!-- 转换公式和状态信息 -->
-                <div class="mt-6 pt-6 border-t border-gray-100">
-                    <p class="text-sm text-neutral" id="conversion-info">1 米 = 0.001 千米</p>
+        <div class="mt-6 pt-6 border-t border-gray-100">
+          <p class="text-sm text-neutral" id="conversion-info">1 米 = 0.001 千米</p>
+        </div>
+        
+        <!-- 收藏按钮 -->
+        <div class="mt-4">
+          <button id="favoriteBtn" class="flex items-center gap-2 px-4 py-2 bg-yellow-50 hover:bg-yellow-100 text-yellow-700 rounded-lg transition-custom">
+            <i class="fa fa-star-o"></i> 收藏此转换
+          </button>
+        </div>
+      </div>
+    </div>
+
+        <!-- 历史记录和收藏 -->
+        <div class="mt-12 max-w-4xl mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- 转换历史 -->
+                <div class="bg-white rounded-xl p-6 shadow-sm">
+                    <h3 class="font-semibold text-dark mb-4 flex items-center justify-between">
+                        <span class="flex items-center">
+                            <i class="fa fa-history text-primary mr-2"></i>转换历史
+                        </span>
+                        <button id="clearHistoryBtn" class="text-xs text-neutral hover:text-red-500 transition-custom">
+                            清空历史
+                        </button>
+                    </h3>
+                    <div id="historyList" class="space-y-2">
+                        <div class="text-center text-neutral text-sm py-4">
+                            暂无转换记录
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 收藏的转换 -->
+                <div class="bg-white rounded-xl p-6 shadow-sm">
+                    <h3 class="font-semibold text-dark mb-4 flex items-center justify-between">
+                        <span class="flex items-center">
+                            <i class="fa fa-star text-yellow-500 mr-2"></i>我的收藏
+                        </span>
+                        <button id="clearFavoritesBtn" class="text-xs text-neutral hover:text-red-500 transition-custom">
+                            清空收藏
+                        </button>
+                    </h3>
+                    <div id="favoritesList" class="space-y-2">
+                        <div class="text-center text-neutral text-sm py-4">
+                            暂无收藏
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -640,9 +686,227 @@
             });
         });
 
+        // ==================== 历史记录和收藏功能 ====================
+        let conversionHistory = JSON.parse(localStorage.getItem('conversionHistory') || '[]');
+        let favorites = JSON.parse(localStorage.getItem('conversionFavorites') || '[]');
+        
+        // DOM元素
+        const favoriteBtn = document.getElementById('favoriteBtn');
+        const historyList = document.getElementById('historyList');
+        const favoritesList = document.getElementById('favoritesList');
+        const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+        const clearFavoritesBtn = document.getElementById('clearFavoritesBtn');
+        
+        // 添加到历史记录
+        function addToHistory(inputVal, fromUnit, toUnit, result) {
+            const record = {
+                id: Date.now(),
+                value: inputVal,
+                fromUnit: fromUnit,
+                toUnit: toUnit,
+                result: result,
+                type: currentUnitType,
+                timestamp: new Date().toISOString()
+            };
+            
+            // 移除重复记录
+            conversionHistory = conversionHistory.filter(h => 
+                !(h.fromUnit === fromUnit && h.toUnit === toUnit)
+            );
+            
+            conversionHistory.unshift(record);
+            
+            // 限制历史记录数量
+            if (conversionHistory.length > 20) {
+                conversionHistory = conversionHistory.slice(0, 20);
+            }
+            
+            localStorage.setItem('conversionHistory', JSON.stringify(conversionHistory));
+            updateHistoryDisplay();
+        }
+        
+        // 更新历史记录显示
+        function updateHistoryDisplay() {
+            if (conversionHistory.length === 0) {
+                historyList.innerHTML = '<div class="text-center text-neutral text-sm py-4">暂无转换记录</div>';
+                return;
+            }
+            
+            historyList.innerHTML = conversionHistory.map(record => `
+                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 cursor-pointer transition-custom history-item" data-id="${record.id}">
+                    <div class="text-sm">
+                        <span class="font-medium">${record.value} ${unitData[record.type].units[record.fromUnit]?.symbol || record.fromUnit}</span>
+                        <span class="text-neutral mx-2">→</span>
+                        <span>${record.result} ${unitData[record.type].units[record.toUnit]?.symbol || record.toUnit}</span>
+                    </div>
+                    <button class="text-neutral hover:text-yellow-500 favorite-history-btn" data-id="${record.id}" title="收藏">
+                        <i class="fa fa-star-o"></i>
+                    </button>
+                </div>
+            `).join('');
+            
+            // 添加事件监听
+            document.querySelectorAll('.history-item').forEach(item => {
+                item.addEventListener('click', (e) => {
+                    if (!e.target.closest('.favorite-history-btn')) {
+                        const record = conversionHistory.find(h => h.id === parseInt(item.dataset.id));
+                        if (record) {
+                            inputValue.value = record.value;
+                            inputUnit.value = record.fromUnit;
+                            outputUnit.value = record.toUnit;
+                            currentUnitType = record.type;
+                            switchUnitType(record.type);
+                            convertUnits();
+                        }
+                    }
+                });
+            });
+            
+            document.querySelectorAll('.favorite-history-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const record = conversionHistory.find(h => h.id === parseInt(btn.dataset.id));
+                    if (record) {
+                        addToFavorites(record);
+                    }
+                });
+            });
+        }
+        
+        // 添加到收藏
+        function addToFavorites(record) {
+            const exists = favorites.some(f => 
+                f.fromUnit === record.fromUnit && f.toUnit === record.toUnit && f.type === record.type
+            );
+            
+            if (exists) {
+                showNotification('已在收藏中', 'warning');
+                return;
+            }
+            
+            favorites.push({
+                ...record,
+                id: Date.now()
+            });
+            
+            localStorage.setItem('conversionFavorites', JSON.stringify(favorites));
+            updateFavoritesDisplay();
+            showNotification('已添加到收藏', 'success');
+        }
+        
+        // 更新收藏显示
+        function updateFavoritesDisplay() {
+            if (favorites.length === 0) {
+                favoritesList.innerHTML = '<div class="text-center text-neutral text-sm py-4">暂无收藏</div>';
+                return;
+            }
+            
+            favoritesList.innerHTML = favorites.map(fav => `
+                <div class="flex items-center justify-between p-3 bg-yellow-50 rounded-lg hover:bg-yellow-100 cursor-pointer transition-custom favorite-item" data-id="${fav.id}">
+                    <div class="text-sm">
+                        <span class="font-medium">${unitData[fav.type].units[fav.fromUnit]?.name || fav.fromUnit}</span>
+                        <span class="text-neutral mx-2">→</span>
+                        <span>${unitData[fav.type].units[fav.toUnit]?.name || fav.toUnit}</span>
+                    </div>
+                    <button class="text-neutral hover:text-red-500 delete-favorite-btn" data-id="${fav.id}" title="删除">
+                        <i class="fa fa-trash"></i>
+                    </button>
+                </div>
+            `).join('');
+            
+            // 添加事件监听
+            document.querySelectorAll('.favorite-item').forEach(item => {
+                item.addEventListener('click', (e) => {
+                    if (!e.target.closest('.delete-favorite-btn')) {
+                        const fav = favorites.find(f => f.id === parseInt(item.dataset.id));
+                        if (fav) {
+                            inputUnit.value = fav.fromUnit;
+                            outputUnit.value = fav.toUnit;
+                            currentUnitType = fav.type;
+                            switchUnitType(fav.type);
+                            convertUnits();
+                        }
+                    }
+                });
+            });
+            
+            document.querySelectorAll('.delete-favorite-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    favorites = favorites.filter(f => f.id !== parseInt(btn.dataset.id));
+                    localStorage.setItem('conversionFavorites', JSON.stringify(favorites));
+                    updateFavoritesDisplay();
+                    showNotification('已移除收藏', 'info');
+                });
+            });
+        }
+        
+        // 清空历史记录
+        clearHistoryBtn.addEventListener('click', () => {
+            if (confirm('确定要清空所有历史记录吗？')) {
+                conversionHistory = [];
+                localStorage.removeItem('conversionHistory');
+                updateHistoryDisplay();
+                showNotification('历史记录已清空', 'info');
+            }
+        });
+        
+        // 清空收藏
+        clearFavoritesBtn.addEventListener('click', () => {
+            if (confirm('确定要清空所有收藏吗？')) {
+                favorites = [];
+                localStorage.removeItem('conversionFavorites');
+                updateFavoritesDisplay();
+                showNotification('收藏已清空', 'info');
+            }
+        });
+        
+        // 收藏当前转换
+        favoriteBtn.addEventListener('click', () => {
+            const inputVal = inputValue.value;
+            const fromUnit = inputUnit.value;
+            const toUnit = outputUnit.value;
+            const result = outputValue.value;
+            
+            if (!inputVal || !result) {
+                showNotification('请先进行转换', 'warning');
+                return;
+            }
+            
+            addToFavorites({
+                id: Date.now(),
+                value: inputVal,
+                fromUnit: fromUnit,
+                toUnit: toUnit,
+                result: result,
+                type: currentUnitType,
+                timestamp: new Date().toISOString()
+            });
+        });
+        
+        // 显示通知
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `fixed bottom-4 right-4 px-4 py-3 rounded-lg shadow-lg text-white z-50 transition-all duration-300 ${
+                type === 'success' ? 'bg-green-500' :
+                type === 'error' ? 'bg-red-500' :
+                type === 'warning' ? 'bg-yellow-500' : 'bg-blue-500'
+            }`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transform = 'translateY(20px)';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+        
         // 页面加载完成后初始化
         document.addEventListener('DOMContentLoaded', () => {
             initUnitSelectors(currentUnitType);
+            updateHistoryDisplay();
+            updateFavoritesDisplay();
 
             // 添加滚动时导航栏效果
             window.addEventListener('scroll', () => {
@@ -654,6 +918,18 @@
                 }
             });
         });
+        
+        // 重写convertUnits以添加历史记录
+        const originalConvertUnits = convertUnits;
+        convertUnits = function() {
+            originalConvertUnits();
+            
+            // 添加到历史记录
+            const inputVal = parseFloat(inputValue.value);
+            if (!isNaN(inputVal) && inputValue.value.trim() !== '') {
+                addToHistory(inputVal, inputUnit.value, outputUnit.value, outputValue.value);
+            }
+        };
     </script>
 </body>
 </html>

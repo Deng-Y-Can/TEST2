@@ -314,6 +314,72 @@
           </div>
           <p class="text-sm text-gray-600">匹配HH:MM:SS格式的时间，如：14:30:45</p>
         </div>
+        
+        <!-- 更多示例 -->
+        <div class="example-item border border-gray-200 rounded-lg p-4 hover:border-primary/50 transition-all duration-200 group" data-category="internet">
+          <div class="flex justify-between items-start mb-3">
+            <h3 class="font-semibold text-gray-800 group-hover:text-primary transition-colors duration-200">IPv6地址</h3>
+            <button class="copy-example text-gray-400 hover:text-primary transition-colors duration-200" data-regex="([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}">
+              <i class="fa fa-copy"></i>
+            </button>
+          </div>
+          <div class="font-mono text-sm bg-gray-50 p-3 rounded text-gray-700 mb-3 overflow-x-auto">
+            ([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}
+          </div>
+          <p class="text-sm text-gray-600">匹配标准IPv6地址格式</p>
+        </div>
+        
+        <div class="example-item border border-gray-200 rounded-lg p-4 hover:border-primary/50 transition-all duration-200 group" data-category="basic">
+          <div class="flex justify-between items-start mb-3">
+            <h3 class="font-semibold text-gray-800 group-hover:text-primary transition-colors duration-200">十六进制颜色</h3>
+            <button class="copy-example text-gray-400 hover:text-primary transition-colors duration-200" data-regex="#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})">
+              <i class="fa fa-copy"></i>
+            </button>
+          </div>
+          <div class="font-mono text-sm bg-gray-50 p-3 rounded text-gray-700 mb-3 overflow-x-auto">
+            #([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})
+          </div>
+          <p class="text-sm text-gray-600">匹配十六进制颜色代码，如：#FF5733 或 #F53</p>
+        </div>
+        
+        <div class="example-item border border-gray-200 rounded-lg p-4 hover:border-primary/50 transition-all duration-200 group" data-category="internet">
+          <div class="flex justify-between items-start mb-3">
+            <h3 class="font-semibold text-gray-800 group-hover:text-primary transition-colors duration-200">域名</h3>
+            <button class="copy-example text-gray-400 hover:text-primary transition-colors duration-200" data-regex="^([a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$">
+              <i class="fa fa-copy"></i>
+            </button>
+          </div>
+          <div class="font-mono text-sm bg-gray-50 p-3 rounded text-gray-700 mb-3 overflow-x-auto">
+            ^([a-zA-Z0-9]([a-zA-Z0-9\-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$
+          </div>
+          <p class="text-sm text-gray-600">匹配域名格式，如：www.example.com</p>
+        </div>
+        
+        <div class="example-item border border-gray-200 rounded-lg p-4 hover:border-primary/50 transition-all duration-200 group" data-category="security">
+          <div class="flex justify-between items-start mb-3">
+            <h3 class="font-semibold text-gray-800 group-hover:text-primary transition-colors duration-200">HTML标签</h3>
+            <button class="copy-example text-gray-400 hover:text-primary transition-colors duration-200" data-regex="<([a-zA-Z][a-zA-Z0-9]*)\b[^>]*>(.*?)</\1>">
+              <i class="fa fa-copy"></i>
+            </button>
+          </div>
+          <div class="font-mono text-sm bg-gray-50 p-3 rounded text-gray-700 mb-3 overflow-x-auto">
+            <([a-zA-Z][a-zA-Z0-9]*)\b[^>]*>(.*?)</\1>
+          </div>
+          <p class="text-sm text-gray-600">匹配成对的HTML标签及其内容</p>
+        </div>
+        
+        <div class="example-item border border-gray-200 rounded-lg p-4 hover:border-primary/50 transition-all duration-200 group" data-category="basic">
+          <div class="flex justify-between items-start mb-3">
+            <h3 class="font-semibold text-gray-800 group-hover:text-primary transition-colors duration-200">中文字符</h3>
+            <button class="copy-example text-gray-400 hover:text-primary transition-colors duration-200" data-regex="[\u4e00-\u9fa5]+">
+              <i class="fa fa-copy"></i>
+            </button>
+          </div>
+          <div class="font-mono text-sm bg-gray-50 p-3 rounded text-gray-700 mb-3 overflow-x-auto">
+            [\u4e00-\u9fa5]+
+          </div>
+          <p class="text-sm text-gray-600">匹配一个或多个中文字符</p>
+        </div>
       </div>
     </section>
     

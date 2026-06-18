@@ -250,6 +250,22 @@
                             <i class="fa fa-th"></i>
                             <span class="text-xs">矩形树图</span>
                         </button>
+                        <button class="chart-type-btn" data-type="sankey" title="桑基图">
+                            <i class="fa fa-exchange"></i>
+                            <span class="text-xs">桑基图</span>
+                        </button>
+                        <button class="chart-type-btn" data-type="sunburst" title="旭日图">
+                            <i class="fa fa-sun-o"></i>
+                            <span class="text-xs">旭日图</span>
+                        </button>
+                        <button class="chart-type-btn" data-type="wordcloud" title="词云图">
+                            <i class="fa fa-cloud"></i>
+                            <span class="text-xs">词云图</span>
+                        </button>
+                        <button class="chart-type-btn" data-type="polar" title="极坐标图">
+                            <i class="fa fa-circle"></i>
+                            <span class="text-xs">极坐标</span>
+                        </button>
                     </div>
                 </div>
                 
@@ -643,6 +659,10 @@
             case 'bubble': drawBubbleChart(chartLeft, chartTop, chartWidth, chartHeight, labels, values[0]); break;
             case 'parallel': drawParallelChart(chartLeft, chartTop, chartWidth, chartHeight, labels, values); break;
             case 'treemap': drawTreemapChart(chartLeft, chartTop, chartWidth, chartHeight, labels, values[0]); break;
+            case 'sankey': drawSankeyChart(chartLeft, chartTop, chartWidth, chartHeight, labels, values[0]); break;
+            case 'sunburst': drawSunburstChart(chartLeft, chartTop, chartWidth, chartHeight, labels, values[0]); break;
+            case 'wordcloud': drawWordCloudChart(chartLeft, chartTop, chartWidth, chartHeight, labels, values[0]); break;
+            case 'polar': drawPolarChart(chartLeft, chartTop, chartWidth, chartHeight, labels, values[0]); break;
         }
         
         // 绘制图例
@@ -1491,8 +1511,353 @@
         layout(items, left, top, width, height);
     }
     
-    // 辅助函数：调整颜色亮度
-    function adjustColor(hex, amount) {
+    // 绘制桑基图
+function drawSankeyChart(left, top, width, height, labels, values) {
+    const nodeWidth = 20;
+    const nodeGap = 40;
+    const totalHeight = height - nodeGap * 2;
+    
+    const total = values.reduce((a, b) => a + b, 0);
+    const nodeCount = labels.length;
+    const nodeHeight = totalHeight / nodeCount;
+    
+    // 创建节点数据
+    const nodes = labels.map((label, i) => ({
+        label,
+        value: values[i],
+        x: left + width * 0.3,
+        y: top + nodeGap + i * nodeHeight + nodeHeight / 2,
+        height: (values[i] / total) * totalHeight * 0.8
+    }));
+    
+    // 绘制节点
+    nodes.forEach((node, i) => {
+        const y = node.y - node.height / 2;
+        const gradient = ctx.createLinearGradient(node.x, y, node.x + nodeWidth, y);
+        gradient.addColorStop(0, multiColors[i % multiColors.length]);
+        gradient.addColorStop(1, adjustColor(multiColors[i % multiColors.length], -30));
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.roundRect(node.x, y, nodeWidth, node.height, [4, 4, 4, 4]);
+        ctx.fill();
+        
+        // 标签
+        ctx.font = '12px Inter, sans-serif';
+        ctx.fillStyle = '#475569';
+        ctx.textAlign = 'right';
+        ctx.fillText(node.label, node.x - 8, node.y);
+        
+        // 数值
+        ctx.font = 'bold 11px Inter, sans-serif';
+        ctx.fillStyle = '#fff';
+        ctx.textAlign = 'center';
+        ctx.fillText(node.value.toString(), node.x + nodeWidth / 2, node.y);
+    });
+    
+    // 绘制流线
+    const rightX = left + width * 0.7;
+    const rightNodes = labels.map((label, i) => ({
+        label,
+        value: values[i],
+        x: rightX,
+        y: top + nodeGap + i * nodeHeight + nodeHeight / 2,
+        height: (values[i] / total) * totalHeight * 0.8
+    }));
+    
+    rightNodes.forEach((node, i) => {
+        const y = node.y - node.height / 2;
+        const gradient = ctx.createLinearGradient(node.x, y, node.x + nodeWidth, y);
+        gradient.addColorStop(0, adjustColor(multiColors[i % multiColors.length], -20));
+        gradient.addColorStop(1, multiColors[i % multiColors.length]);
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.roundRect(node.x, y, nodeWidth, node.height, [4, 4, 4, 4]);
+        ctx.fill();
+        
+        ctx.font = '12px Inter, sans-serif';
+        ctx.fillStyle = '#475569';
+        ctx.textAlign = 'left';
+        ctx.fillText(node.label, node.x + nodeWidth + 8, node.y);
+    });
+    
+    // 绘制连接线
+    const flowStartY = top + nodeGap + totalHeight * 0.1;
+    const flowHeight = totalHeight * 0.8;
+    
+    values.forEach((value, i) => {
+        const sourceY = nodes[i].y;
+        const targetY = rightNodes[i].y;
+        
+        const sourceHeight = nodes[i].height;
+        const targetHeight = rightNodes[i].height;
+        
+        const startX = nodes[i].x + nodeWidth;
+        const endX = rightNodes[i].x;
+        
+        // 贝塞尔曲线连接
+        ctx.beginPath();
+        ctx.moveTo(startX, sourceY - sourceHeight / 2);
+        ctx.bezierCurveTo(
+            (startX + endX) / 2, sourceY - sourceHeight / 2,
+            (startX + endX) / 2, targetY - targetHeight / 2,
+            endX, targetY - targetHeight / 2
+        );
+        ctx.lineTo(endX, targetY + targetHeight / 2);
+        ctx.bezierCurveTo(
+            (startX + endX) / 2, targetY + targetHeight / 2,
+            (startX + endX) / 2, sourceY + sourceHeight / 2,
+            startX, sourceY + sourceHeight / 2
+        );
+        ctx.closePath();
+        
+        ctx.fillStyle = multiColors[i % multiColors.length] + '60';
+        ctx.fill();
+        ctx.strokeStyle = multiColors[i % multiColors.length] + '80';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+    });
+}
+
+// 绘制旭日图
+function drawSunburstChart(left, top, width, height, labels, values) {
+    const cx = left + width / 2;
+    const cy = top + height / 2;
+    const maxRadius = Math.min(width, height) / 2 - 30;
+    
+    const total = values.reduce((a, b) => a + b, 0);
+    let startAngle = -Math.PI / 2;
+    
+    // 创建层次数据
+    const levels = 3;
+    const itemsPerLevel = Math.ceil(labels.length / levels);
+    
+    let currentLabelIdx = 0;
+    
+    for (let level = 0; level < levels; level++) {
+        const innerRadius = maxRadius * (level / levels);
+        const outerRadius = maxRadius * ((level + 1) / levels);
+        
+        const levelItems = Math.min(itemsPerLevel, labels.length - currentLabelIdx);
+        
+        for (let i = 0; i < levelItems && currentLabelIdx < labels.length; i++) {
+            const value = values[currentLabelIdx];
+            const sliceAngle = (value / total) * Math.PI * 2;
+            const endAngle = startAngle + sliceAngle;
+            
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, outerRadius, startAngle, endAngle);
+            ctx.arc(cx, cy, innerRadius, endAngle, startAngle, true);
+            ctx.closePath();
+            
+            const colorIndex = currentLabelIdx % multiColors.length;
+            const gradient = ctx.createRadialGradient(cx, cy, innerRadius, cx, cy, outerRadius);
+            gradient.addColorStop(0, multiColors[colorIndex]);
+            gradient.addColorStop(1, adjustColor(multiColors[colorIndex], -40));
+            ctx.fillStyle = gradient;
+            ctx.fill();
+            
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            // 标签
+            if (level === levels - 1) {
+                const midAngle = startAngle + sliceAngle / 2;
+                const labelRadius = (innerRadius + outerRadius) / 2;
+                const lx = cx + Math.cos(midAngle) * labelRadius;
+                const ly = cy + Math.sin(midAngle) * labelRadius;
+                
+                ctx.save();
+                ctx.translate(lx, ly);
+                ctx.rotate(midAngle + Math.PI / 2);
+                ctx.font = 'bold 10px Inter, sans-serif';
+                ctx.fillStyle = '#fff';
+                ctx.textAlign = 'center';
+                ctx.fillText(labels[currentLabelIdx], 0, 0);
+                ctx.restore();
+            }
+            
+            startAngle = endAngle;
+            currentLabelIdx++;
+        }
+    }
+    
+    // 中心圆
+    ctx.beginPath();
+    ctx.arc(cx, cy, maxRadius * 0.2, 0, Math.PI * 2);
+    ctx.fillStyle = '#1e293b';
+    ctx.fill();
+    
+    ctx.font = 'bold 14px Inter, sans-serif';
+    ctx.fillStyle = '#fff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('总计', cx, cy - 6);
+    ctx.font = '11px Inter, sans-serif';
+    ctx.fillText(total.toString(), cx, cy + 10);
+}
+
+// 绘制词云图
+function drawWordCloudChart(left, top, width, height, labels, values) {
+    const cx = left + width / 2;
+    const cy = top + height / 2;
+    
+    const maxValue = Math.max(...values);
+    const minValue = Math.min(...values);
+    
+    // 生成词云布局
+    const words = labels.map((label, i) => ({
+        text: label,
+        value: values[i],
+        size: 12 + (values[i] - minValue) / (maxValue - minValue || 1) * 36,
+        color: multiColors[i % multiColors.length],
+        angle: (i % 3) * 30 - 30
+    }));
+    
+    // 简单布局：随机位置但避免重叠
+    const placedWords = [];
+    
+    words.forEach((word) => {
+        let attempts = 0;
+        let placed = false;
+        
+        while (!placed && attempts < 50) {
+            const x = left + Math.random() * (width - 100) + 50;
+            const y = top + Math.random() * (height - 80) + 40;
+            
+            let overlap = false;
+            for (const placedWord of placedWords) {
+                const dist = Math.sqrt(Math.pow(x - placedWord.x, 2) + Math.pow(y - placedWord.y, 2));
+                if (dist < (word.size + placedWord.size) / 1.5) {
+                    overlap = true;
+                    break;
+                }
+            }
+            
+            if (!overlap) {
+                word.x = x;
+                word.y = y;
+                placedWords.push(word);
+                placed = true;
+            }
+            attempts++;
+        }
+    });
+    
+    // 绘制词云
+    placedWords.forEach((word) => {
+        ctx.save();
+        ctx.translate(word.x, word.y);
+        ctx.rotate(word.angle * Math.PI / 180);
+        
+        ctx.font = `bold ${word.size}px Inter, sans-serif`;
+        ctx.fillStyle = word.color;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(word.text, 0, 0);
+        
+        // 发光效果
+        ctx.shadowColor = word.color;
+        ctx.shadowBlur = 10;
+        ctx.fillText(word.text, 0, 0);
+        ctx.shadowBlur = 0;
+        
+        ctx.restore();
+    });
+}
+
+// 绘制极坐标图
+function drawPolarChart(left, top, width, height, labels, values) {
+    const cx = left + width / 2;
+    const cy = top + height / 2;
+    const radius = Math.min(width, height) / 2 - 30;
+    
+    // 绘制同心圆
+    for (let i = 1; i <= 5; i++) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius * (i / 5), 0, Math.PI * 2);
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+    }
+    
+    // 绘制径向线
+    const count = labels.length;
+    for (let i = 0; i < count; i++) {
+        const angle = (i / count) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius);
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.stroke();
+        
+        // 标签
+        const labelRadius = radius + 15;
+        ctx.font = '11px Inter, sans-serif';
+        ctx.fillStyle = '#64748b';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        
+        const labelX = cx + Math.cos(angle) * labelRadius;
+        const labelY = cy + Math.sin(angle) * labelRadius;
+        
+        if (Math.abs(Math.cos(angle)) < 0.1) {
+            ctx.textAlign = 'left';
+            ctx.fillText(labels[i], labelX + 5, labelY);
+        } else {
+            ctx.fillText(labels[i], labelX, labelY);
+        }
+    }
+    
+    // 绘制数据点和连接线
+    const maxValue = Math.max(...values);
+    
+    ctx.beginPath();
+    values.forEach((v, i) => {
+        const angle = (i / count) * Math.PI * 2;
+        const r = (v / maxValue) * radius;
+        const x = cx + Math.cos(angle) * r;
+        const y = cy + Math.sin(angle) * r;
+        
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+        
+        // 数据点
+        ctx.beginPath();
+        ctx.arc(x, y, 5, 0, Math.PI * 2);
+        ctx.fillStyle = multiColors[i % multiColors.length];
+        ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+    });
+    
+    // 绘制连接线
+    ctx.beginPath();
+    values.forEach((v, i) => {
+        const angle = (i / count) * Math.PI * 2;
+        const r = (v / maxValue) * radius;
+        const x = cx + Math.cos(angle) * r;
+        const y = cy + Math.sin(angle) * r;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+    });
+    ctx.closePath();
+    
+    const gradient = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+    gradient.addColorStop(0, multiColors[0] + '40');
+    gradient.addColorStop(1, multiColors[0] + '10');
+    ctx.fillStyle = gradient;
+    ctx.fill();
+    
+    ctx.strokeStyle = multiColors[0];
+    ctx.lineWidth = 2;
+    ctx.stroke();
+}
+
+// 辅助函数：调整颜色亮度
+function adjustColor(hex, amount) {
         const num = parseInt(hex.slice(1), 16);
         const r = Math.min(255, Math.max(0, (num >> 16) + amount));
         const g = Math.min(255, Math.max(0, ((num >> 8) & 0x00FF) + amount));

@@ -165,6 +165,28 @@
             <button id="sampleBtn" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-all flex items-center gap-2">
                 <i class="fa fa-magic"></i> 示例
             </button>
+            
+            <!-- 代码片段选择器 -->
+            <div class="relative ml-auto md:ml-0">
+                <select id="snippetSelector" class="appearance-none px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-all pr-10 cursor-pointer text-sm">
+                    <option value="">代码片段</option>
+                    <option value="if-else">if-else 语句</option>
+                    <option value="for-loop">for 循环</option>
+                    <option value="while-loop">while 循环</option>
+                    <option value="function">函数定义</option>
+                    <option value="class">类定义</option>
+                    <option value="try-except">异常处理</option>
+                    <option value="list-comp">列表推导</option>
+                    <option value="dict-comp">字典推导</option>
+                    <option value="with-open">文件操作</option>
+                    <option value="lambda">lambda 函数</option>
+                    <option value="decorator">装饰器</option>
+                    <option value="generator">生成器</option>
+                </select>
+                <div class="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none">
+                    <i class="fa fa-chevron-down text-gray-400"></i>
+                </div>
+            </div>
         </div>
 
         <!-- 编辑器和输出区 -->
@@ -295,6 +317,71 @@ print("\\n" + "=" * 40)
 print("          执行完成!")
 print("=" * 40)`;
 
+        // 代码片段库
+        const snippets = {
+            'if-else': `if condition:
+    # 条件为真时执行
+    pass
+elif another_condition:
+    # 另一个条件为真时执行
+    pass
+else:
+    # 所有条件都不满足时执行
+    pass`,
+            'for-loop': `for item in iterable:
+    # 循环体
+    print(item)`,
+            'while-loop': `while condition:
+    # 循环体
+    pass`,
+            'function': `def function_name(parameter1, parameter2):
+    """函数文档字符串"""
+    # 函数体
+    return result`,
+            'class': `class ClassName:
+    def __init__(self, parameter):
+        self.parameter = parameter
+    
+    def method(self):
+        # 方法体
+        pass`,
+            'try-except': `try:
+    # 可能出错的代码
+    pass
+except Exception as e:
+    # 异常处理
+    print(f"Error: {e}")
+finally:
+    # 无论如何都会执行
+    pass`,
+            'list-comp': `# 列表推导式
+result = [expression for item in iterable if condition]`,
+            'dict-comp': `# 字典推导式
+result = {key: value for item in iterable}`,
+            'with-open': `with open('filename.txt', 'r') as f:
+    content = f.read()
+    print(content)`,
+            'lambda': `# lambda 函数
+add = lambda x, y: x + y
+result = add(3, 5)`,
+            'decorator': `def decorator(func):
+    def wrapper(*args, **kwargs):
+        # 装饰逻辑
+        result = func(*args, **kwargs)
+        return result
+    return wrapper
+
+@decorator
+def function():
+    pass`,
+            'generator': `def generator_function():
+    for i in range(10):
+        yield i
+
+# 使用生成器
+gen = generator_function()`
+        };
+
         // 初始化Monaco Editor
         require.config({ paths: { vs: 'https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs' } });
         
@@ -323,6 +410,119 @@ print("=" * 40)`;
                 indentationRules: {
                     increaseIndentPattern: /^.*:\s*$/,
                     decreaseIndentPattern: /^\s*(elif|else|except|finally)\b.*$/
+                }
+            });
+
+            // 注册Python代码补全提供器
+            monaco.languages.registerCompletionItemProvider('python', {
+                provideCompletionItems: function(model, position) {
+                    const word = model.getWordUntilPosition(position);
+                    const suggestions = [];
+                    
+                    // Python关键字
+                    const keywords = [
+                        'def', 'class', 'if', 'elif', 'else', 'for', 'while', 
+                        'return', 'import', 'from', 'as', 'try', 'except', 
+                        'finally', 'raise', 'with', 'lambda', 'pass', 'continue', 
+                        'break', 'yield', 'True', 'False', 'None', 'and', 'or', 'not'
+                    ];
+                    
+                    // 常用内置函数
+                    const builtins = [
+                        { name: 'print', desc: '打印输出', params: '(object, ..., sep=" ", end="\\n", file=sys.stdout, flush=False)' },
+                        { name: 'len', desc: '返回长度', params: '(object)' },
+                        { name: 'range', desc: '生成范围', params: '(start, stop[, step])' },
+                        { name: 'list', desc: '创建列表', params: '(iterable=())' },
+                        { name: 'dict', desc: '创建字典', params: '(*args, **kwargs)' },
+                        { name: 'set', desc: '创建集合', params: '(iterable=())' },
+                        { name: 'tuple', desc: '创建元组', params: '(iterable=())' },
+                        { name: 'str', desc: '转换为字符串', params: '(object="")' },
+                        { name: 'int', desc: '转换为整数', params: '(x, base=10)' },
+                        { name: 'float', desc: '转换为浮点数', params: '(x=0)' },
+                        { name: 'bool', desc: '转换为布尔值', params: '(x=False)' },
+                        { name: 'input', desc: '获取输入', params: '(prompt="")' },
+                        { name: 'type', desc: '返回类型', params: '(object)' },
+                        { name: 'isinstance', desc: '检查类型', params: '(object, classinfo)' },
+                        { name: 'sum', desc: '求和', params: '(iterable, start=0)' },
+                        { name: 'max', desc: '最大值', params: '(*args, key=None)' },
+                        { name: 'min', desc: '最小值', params: '(*args, key=None)' },
+                        { name: 'sorted', desc: '排序', params: '(iterable, *, key=None, reverse=False)' },
+                        { name: 'enumerate', desc: '枚举', params: '(iterable, start=0)' },
+                        { name: 'zip', desc: '打包', params: '(*iterables)' },
+                        { name: 'map', desc: '映射', params: '(function, iterable, ...)' },
+                        { name: 'filter', desc: '过滤', params: '(function, iterable)' }
+                    ];
+                    
+                    // 字符串方法
+                    const strMethods = [
+                        'append', 'capitalize', 'center', 'count', 'encode', 'endswith',
+                        'expandtabs', 'find', 'format', 'index', 'isalnum', 'isalpha',
+                        'isdecimal', 'isdigit', 'isidentifier', 'islower', 'isnumeric',
+                        'isprintable', 'isspace', 'istitle', 'isupper', 'join', 'ljust',
+                        'lower', 'lstrip', 'partition', 'replace', 'rfind', 'rindex',
+                        'rjust', 'rpartition', 'rsplit', 'rstrip', 'split', 'splitlines',
+                        'startswith', 'strip', 'swapcase', 'title', 'translate', 'upper', 'zfill'
+                    ];
+                    
+                    // 列表方法
+                    const listMethods = [
+                        'append', 'clear', 'copy', 'count', 'extend', 'index',
+                        'insert', 'pop', 'remove', 'reverse', 'sort'
+                    ];
+                    
+                    // 添加关键字
+                    keywords.forEach(keyword => {
+                        if (keyword.toLowerCase().startsWith(word.word.toLowerCase())) {
+                            suggestions.push({
+                                label: keyword,
+                                kind: monaco.languages.CompletionItemKind.Keyword,
+                                insertText: keyword,
+                                detail: 'Python关键字'
+                            });
+                        }
+                    });
+                    
+                    // 添加内置函数
+                    builtins.forEach(func => {
+                        if (func.name.toLowerCase().startsWith(word.word.toLowerCase())) {
+                            suggestions.push({
+                                label: func.name,
+                                kind: monaco.languages.CompletionItemKind.Function,
+                                insertText: func.name + '($1)$0',
+                                insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+                                detail: func.desc,
+                                documentation: func.params
+                            });
+                        }
+                    });
+                    
+                    // 添加字符串方法
+                    strMethods.forEach(method => {
+                        if (method.toLowerCase().startsWith(word.word.toLowerCase())) {
+                            suggestions.push({
+                                label: method,
+                                kind: monaco.languages.CompletionItemKind.Method,
+                                insertText: method + '($1)',
+                                insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+                                detail: '字符串方法'
+                            });
+                        }
+                    });
+                    
+                    // 添加列表方法
+                    listMethods.forEach(method => {
+                        if (method.toLowerCase().startsWith(word.word.toLowerCase())) {
+                            suggestions.push({
+                                label: method,
+                                kind: monaco.languages.CompletionItemKind.Method,
+                                insertText: method + '($1)',
+                                insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+                                detail: '列表方法'
+                            });
+                        }
+                    });
+                    
+                    return { suggestions: suggestions };
                 }
             });
 
@@ -605,6 +805,30 @@ sys.stderr = StringIO()
             alert('Python Runner\n\n这是一个基于 Pyodide 的 Python 代码运行器。\n\n特性:\n• 支持大部分标准 Python 语法\n• 内置常用科学计算包 (numpy, pandas, matplotlib 等)\n• 可在浏览器中直接运行 Python 代码\n\n快捷键:\n• Ctrl+Enter: 运行代码\n• Ctrl+S: 保存代码\n\n注意: 由于浏览器沙箱限制，不支持文件 I/O 和网络请求。');
         }
 
+        // 插入代码片段
+        function insertSnippet(snippetKey) {
+            if (!editor || !snippets[snippetKey]) return;
+            
+            const snippet = snippets[snippetKey];
+            const selection = editor.getSelection();
+            
+            if (selection && !selection.isEmpty()) {
+                editor.executeEdits('', [{
+                    range: selection,
+                    text: snippet
+                }]);
+            } else {
+                const position = editor.getPosition();
+                editor.executeEdits('', [{
+                    range: new monaco.Range(position.lineNumber, position.column, position.lineNumber, position.column),
+                    text: snippet
+                }]);
+            }
+            
+            showNotification('代码片段已插入', 'success');
+            document.getElementById('snippetSelector').value = '';
+        }
+
         // 事件监听
         document.getElementById('runBtn').addEventListener('click', runCode);
         document.getElementById('resetBtn').addEventListener('click', resetCode);
@@ -615,6 +839,13 @@ sys.stderr = StringIO()
         document.getElementById('saveBtn').addEventListener('click', saveCode);
         document.getElementById('downloadBtn').addEventListener('click', downloadCode);
         document.getElementById('helpBtn').addEventListener('click', showHelp);
+        
+        // 代码片段选择器事件
+        document.getElementById('snippetSelector').addEventListener('change', (e) => {
+            if (e.target.value) {
+                insertSnippet(e.target.value);
+            }
+        });
 
         // 快捷键
         document.addEventListener('keydown', (e) => {
