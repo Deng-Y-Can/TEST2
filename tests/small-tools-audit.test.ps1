@@ -31,4 +31,9 @@ foreach ($relativePath in $tailwindFallbackPages) {
     Assert-True (-not ($content -match 'window\.TailwindCSS\s*\|\|\s*document\.write')) "仍存在动态 Tailwind fallback: $relativePath"
 }
 
-Write-Output 'PASS: Tailwind fallback audit contract'
+$textComparePath = Join-Path $root 'MainFunction/其他工具/文本比较工具2.html'
+$textCompare = Get-Content -Raw -LiteralPath $textComparePath
+Assert-True ($textCompare -match 'id=["'']legendDiffLeft["'']') '文本比较工具 2 缺少左侧差异字符图例节点'
+Assert-True ($textCompare -match 'id=["'']legendDiffRight["'']') '文本比较工具 2 缺少右侧差异字符图例节点'
+
+Write-Output 'PASS: small tools audit contract'
