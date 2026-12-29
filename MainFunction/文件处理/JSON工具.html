@@ -15,8 +15,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/xml/xml.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/yaml/yaml.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/lint/lint.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jsonlint/1.6.0/jsonlint.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/lint/json-lint.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jsonlint/1.6.3/jsonlint.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/xml-js@1.6.11/dist/xml-js.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
@@ -653,7 +653,7 @@
                 </div>
                 <div class="p-4">
                     <label class="block text-gray-700 font-medium mb-2">选择多个文件 (支持Excel, XML, CSV等)</label>
-                    <label class="flex items-center justify-center px-6 py-8 border-2 border-dashed border-gray-300 rounded-lg shadow-sm hover:border-primary transition-all-300 cursor-pointer bg-gray-50">
+                    <label for="batch-files" class="flex items-center justify-center px-6 py-8 border-2 border-dashed border-gray-300 rounded-lg shadow-sm hover:border-primary transition-all-300 cursor-pointer bg-gray-50">
                         <div class="text-center">
                             <i class="fa fa-upload text-3xl text-gray-400 mb-2"></i>
                             <p class="text-sm text-gray-600">拖拽文件到此处或点击选择文件</p>
@@ -1580,7 +1580,7 @@
             });
 
             // 拖放功能
-            const dropArea = document.querySelector('#batch-transform-tab label[for="batch-files"]');
+            const dropArea = document.querySelector('label[for="batch-files"]');
 
             ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
                 dropArea.addEventListener(eventName, preventDefaults, false);
