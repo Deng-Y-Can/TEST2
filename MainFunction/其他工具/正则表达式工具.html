@@ -8,6 +8,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- 引入Font Awesome -->
   <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link href="../common/tool-ui.css" rel="stylesheet">
   
   <!-- 配置Tailwind自定义主题 -->
   <script>
@@ -410,9 +411,9 @@
       <!-- 速查表内容 -->
       <div class="cheatsheet-content" id="basic-content">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div>
+          <div class="tool-table-wrap">
             <h3 class="text-lg font-semibold mb-4 text-gray-700">基础符号</h3>
-            <table class="min-w-full divide-y divide-gray-200">
+            <table class="tool-table tool-table--compact divide-y divide-gray-200">
               <thead>
                 <tr>
                   <th class="px-3 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider rounded-tl-lg">表达式</th>
@@ -452,9 +453,9 @@
             </table>
           </div>
           
-          <div>
+          <div class="tool-table-wrap">
             <h3 class="text-lg font-semibold mb-4 text-gray-700">位置匹配</h3>
-            <table class="min-w-full divide-y divide-gray-200">
+            <table class="tool-table tool-table--compact divide-y divide-gray-200">
               <thead>
                 <tr>
                   <th class="px-3 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider rounded-tl-lg">表达式</th>
@@ -486,9 +487,9 @@
       
       <div class="cheatsheet-content hidden" id="characters-content">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div>
+          <div class="tool-table-wrap">
             <h3 class="text-lg font-semibold mb-4 text-gray-700">字符类</h3>
-            <table class="min-w-full divide-y divide-gray-200">
+            <table class="tool-table tool-table--compact divide-y divide-gray-200">
               <thead>
                 <tr>
                   <th class="px-3 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider rounded-tl-lg">表达式</th>
@@ -524,9 +525,9 @@
             </table>
           </div>
           
-          <div>
+          <div class="tool-table-wrap">
             <h3 class="text-lg font-semibold mb-4 text-gray-700">预定义字符类</h3>
-            <table class="min-w-full divide-y divide-gray-200">
+            <table class="tool-table tool-table--compact divide-y divide-gray-200">
               <thead>
                 <tr>
                   <th class="px-3 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider rounded-tl-lg">表达式</th>
@@ -566,9 +567,9 @@
       
       <div class="cheatsheet-content hidden" id="quantifiers-content">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div>
+          <div class="tool-table-wrap">
             <h3 class="text-lg font-semibold mb-4 text-gray-700">基本量词</h3>
-            <table class="min-w-full divide-y divide-gray-200">
+            <table class="tool-table tool-table--compact divide-y divide-gray-200">
               <thead>
                 <tr>
                   <th class="px-3 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider rounded-tl-lg">表达式</th>
@@ -604,9 +605,9 @@
             </table>
           </div>
           
-          <div>
+          <div class="tool-table-wrap">
             <h3 class="text-lg font-semibold mb-4 text-gray-700">非贪婪量词</h3>
-            <table class="min-w-full divide-y divide-gray-200">
+            <table class="tool-table tool-table--compact divide-y divide-gray-200">
               <thead>
                 <tr>
                   <th class="px-3 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider rounded-tl-lg">表达式</th>
@@ -646,9 +647,9 @@
       
       <div class="cheatsheet-content hidden" id="flags-content">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div>
+          <div class="tool-table-wrap">
             <h3 class="text-lg font-semibold mb-4 text-gray-700">修饰符（标志）</h3>
-            <table class="min-w-full divide-y divide-gray-200">
+            <table class="tool-table tool-table--compact divide-y divide-gray-200">
               <thead>
                 <tr>
                   <th class="px-3 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider rounded-tl-lg">标志</th>
@@ -684,9 +685,9 @@
             </table>
           </div>
           
-          <div>
+          <div class="tool-table-wrap">
             <h3 class="text-lg font-semibold mb-4 text-gray-700">修饰符组合示例</h3>
-            <table class="min-w-full divide-y divide-gray-200">
+            <table class="tool-table tool-table--compact divide-y divide-gray-200">
               <thead>
                 <tr>
                   <th class="px-3 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider rounded-tl-lg">组合</th>

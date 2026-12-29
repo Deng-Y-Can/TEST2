@@ -6,6 +6,7 @@
     <title>图表生成工具 - 纯JS实现</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <link href="../../common/tool-ui.css" rel="stylesheet">
     
     <script>
         tailwind.config = {
@@ -389,8 +390,8 @@
                         <span class="text-sm text-slate-400" id="dataInfo">点击单元格编辑数据</span>
                     </div>
                     
-                    <div class="overflow-x-auto max-h-80 overflow-y-auto rounded-lg border border-slate-200">
-                        <table class="data-table" id="dataTable">
+                    <div class="tool-table-wrap max-h-80 overflow-y-auto rounded-lg border border-slate-200">
+                        <table class="data-table tool-table tool-table--chart" id="dataTable">
                             <thead class="sticky top-0">
                                 <tr id="tableHeader">
                                     <th>标签</th>

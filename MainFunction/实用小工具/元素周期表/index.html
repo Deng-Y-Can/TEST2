@@ -6,6 +6,7 @@
     <title>元素周期表</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <link href="../../common/tool-ui.css" rel="stylesheet">
 
     <script>
         tailwind.config = {
@@ -99,7 +100,7 @@
         </div>
 
         <!-- 周期表容器 -->
-        <div id="periodic-table-container" class="hidden bg-white rounded-xl shadow-md p-4 overflow-x-auto mb-8"></div>
+        <div id="periodic-table-container" class="tool-table-wrap hidden bg-white rounded-xl shadow-md p-4 overflow-x-auto mb-8"></div>
 
         <!-- 镧系元素 -->
         <div id="lanthanides-section" class="hidden mt-6">
@@ -290,7 +291,7 @@
         // 生成周期表
         function renderPeriodicTable(elements) {
             let tableHTML = `
-                        <table class="min-w-full border-collapse">
+                        <table class="min-w-full tool-table tool-table--periodic border-collapse">
                             <thead>
                                 <tr>
                                     <th class="border border-gray-300 bg-gray-100 p-2 w-12"></th>

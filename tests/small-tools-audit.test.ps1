@@ -52,6 +52,10 @@ $toolUi = Get-Content -Raw -LiteralPath $toolUiPath
 Assert-True ($toolUi -match '\.tool-page') '公共工具样式缺少页面基础样式'
 Assert-True ($toolUi -match '\.tool-panel') '公共工具样式缺少面板样式'
 Assert-True ($toolUi -match '\.tool-sidebar\.is-open') '公共工具样式缺少移动端分类面板状态'
+Assert-True ($toolUi -match '\.tool-table-wrap') '公共工具样式缺少表格横向滚动容器'
+Assert-True ($toolUi -match '\.tool-table') '公共工具样式缺少可读表格样式'
+Assert-True ($toolUi -match 'min-width:\s*42rem') '公共工具表格缺少列宽下限'
+Assert-True ($toolUi -match 'overflow-wrap:\s*anywhere') '公共工具表格缺少长文本换行规则'
 
 $databasePath = Join-Path $root 'MainFunction/数据库管理/数据库管理.html'
 $databasePage = Get-Content -Raw -LiteralPath $databasePath
@@ -64,5 +68,33 @@ Assert-True ($databasePage -match 'id=["'']createDbBtn["'']') '数据库管理�
 Assert-True ($databasePage -match 'id=["'']welcomeCreateDbBtn["'']') '数据库管理页缺少空状态创建入口'
 Assert-True ($databasePage -match 'id=["'']resetBtn["'']') '数据库管理页缺少重置入口'
 Assert-True ($databasePage -match 'databases\[currentDb\]\.tables\[tableName\]\s*=\s*\{[\s\S]*?saveDatabases\(\);\s*renderDatabaseList\(\);\s*renderTableSelector\(\);') '数据库创建表后未刷新左侧数据库表数量'
+Assert-True ($databasePage -match 'tool-table-wrap') '数据库管理页缺少表格滚动容器标记'
+Assert-True ($databasePage -match 'tool-table') '数据库管理页缺少可读表格标记'
+
+$formatPath = Join-Path $root 'MainFunction/文件处理/文件格式转换工具.html'
+$formatPage = Get-Content -Raw -LiteralPath $formatPath
+Assert-True ($formatPage -match 'tool-table-wrap') '文件格式转换页缺少表格滚动容器标记'
+Assert-True ($formatPage -match 'tool-table') '文件格式转换页缺少可读表格标记'
+
+$xmlPath = Join-Path $root 'MainFunction/文件处理/XML转JSON工具.html'
+$xmlPage = Get-Content -Raw -LiteralPath $xmlPath
+Assert-True ($xmlPage -match 'tool-table') 'XML转JSON页缺少预览表格可读标记'
+
+$chartPath = Join-Path $root 'MainFunction/实用小工具/图表生成/index.html'
+$chartPage = Get-Content -Raw -LiteralPath $chartPath
+Assert-True ($chartPage -match 'tool-table-wrap') '图表生成页缺少表格滚动容器标记'
+Assert-True ($chartPage -match 'tool-table') '图表生成页缺少可读表格标记'
+
+$regexPath = Join-Path $root 'MainFunction/其他工具/正则表达式工具.html'
+$regexPage = Get-Content -Raw -LiteralPath $regexPath
+Assert-True ($regexPage -match 'tool-table') '正则表达式页缺少速查表可读标记'
+
+foreach ($periodicPath in @(
+    (Join-Path $root 'MainFunction/实用小工具/元素周期表/index.html'),
+    (Join-Path $root 'MainFunction/实用小工具/元素周期表/index2.html')
+)) {
+    $periodicPage = Get-Content -Raw -LiteralPath $periodicPath
+    Assert-True ($periodicPage -match 'tool-table--periodic') "元素周期表缺少固定网格表格标记: $periodicPath"
+}
 
 Write-Output 'PASS: small tools audit contract'

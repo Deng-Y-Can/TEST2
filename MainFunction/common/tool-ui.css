@@ -63,6 +63,70 @@
   overflow-x: auto;
 }
 
+.tool-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+.tool-table {
+  width: 100%;
+  min-width: 42rem;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: auto;
+}
+
+.tool-table th,
+.tool-table td {
+  max-width: 22rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  vertical-align: top;
+}
+
+.tool-table th {
+  white-space: nowrap;
+}
+
+.tool-table input {
+  min-width: 6rem;
+  max-width: 100%;
+}
+
+.tool-table .tool-table-actions {
+  white-space: nowrap;
+}
+
+.tool-table.tool-table--database {
+  min-width: 42rem;
+}
+
+.tool-table.tool-table--chart {
+  min-width: 44rem;
+}
+
+.tool-table--periodic {
+  table-layout: fixed;
+}
+
+.tool-table.tool-table--periodic {
+  min-width: 72rem;
+}
+
+.tool-table--periodic th,
+.tool-table--periodic td {
+  max-width: none;
+  white-space: normal;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
 .tool-page .tool-card {
   border-color: var(--tool-line);
   background: var(--tool-surface);
@@ -124,5 +188,21 @@
 
   .tool-db-shell .tool-db-empty {
     padding: 1rem;
+  }
+
+  .tool-table {
+    min-width: 38rem;
+  }
+
+  .tool-table.tool-table--database {
+    min-width: 38rem;
+  }
+
+  .tool-table.tool-table--chart {
+    min-width: 42rem;
+  }
+
+  .tool-table.tool-table--periodic {
+    min-width: 64rem;
   }
 }
