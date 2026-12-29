@@ -1,0 +1,88 @@
+:root {
+  --tool-bg: #f5f7fb;
+  --tool-surface: rgba(255, 255, 255, 0.94);
+  --tool-surface-muted: #f8fafc;
+  --tool-ink: #1f2937;
+  --tool-muted: #64748b;
+  --tool-line: #e2e8f0;
+  --tool-brand: #7c3aed;
+  --tool-brand-soft: #f3e8ff;
+  --tool-focus: rgba(124, 58, 237, 0.28);
+}
+
+.tool-page {
+  background: var(--tool-bg);
+  color: var(--tool-ink);
+}
+
+.tool-page .tool-header {
+  background: var(--tool-surface);
+  border-bottom: 1px solid var(--tool-line);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+.tool-page .tool-shell {
+  max-width: 1440px;
+}
+
+.tool-page .tool-panel {
+  border: 1px solid var(--tool-line);
+  background: var(--tool-surface);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06);
+}
+
+.tool-page .tool-card {
+  border-color: var(--tool-line);
+  background: var(--tool-surface);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.tool-page .tool-card:hover {
+  border-color: #c4b5fd;
+  box-shadow: 0 14px 30px rgba(124, 58, 237, 0.12);
+  transform: translateY(-2px);
+}
+
+.tool-page .tool-empty-state {
+  min-height: 220px;
+  display: grid;
+  place-items: center;
+  border: 1px dashed #cbd5e1;
+  border-radius: 1rem;
+  background: var(--tool-surface-muted);
+}
+
+.tool-page button:focus-visible,
+.tool-page a:focus-visible,
+.tool-page input:focus-visible,
+.tool-page select:focus-visible {
+  outline: 3px solid var(--tool-focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  .tool-page .tool-sidebar {
+    display: none;
+  }
+
+  .tool-page .tool-sidebar.is-open {
+    display: block;
+    position: fixed;
+    inset: 5.5rem 1rem auto;
+    z-index: 40;
+  }
+
+  .tool-page .tool-sidebar.is-open > .tool-panel {
+    max-height: calc(100vh - 7rem);
+    overflow-y: auto;
+  }
+
+  .tool-page .tool-shell {
+    padding-inline: 1rem;
+  }
+
+  .tool-page .tool-panel {
+    border-radius: 1rem;
+  }
+}

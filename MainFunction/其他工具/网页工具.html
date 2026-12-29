@@ -21,6 +21,7 @@
   
   <!-- 共享样式 -->
   <link rel="stylesheet" href="../common/styles.css">
+  <link rel="stylesheet" href="../common/tool-ui.css">
   
   <!-- 共享工具函数 -->
   <script src="../common/utils.js" defer></script>
@@ -70,9 +71,9 @@
   </style>
 </head>
 
-<body class="font-candy bg-gradient-to-br from-pink-50 to-purple-50 min-h-screen text-gray-800 transition-colors duration-300">
+<body class="tool-page font-candy bg-gradient-to-br from-pink-50 to-purple-50 min-h-screen text-gray-800 transition-colors duration-300">
   <!-- 页面标题 -->
-  <header class="bg-white/90 backdrop-blur-sm shadow-md sticky top-0 z-50 transition-all duration-300">
+  <header class="tool-header bg-white/90 backdrop-blur-sm shadow-md sticky top-0 z-50 transition-all duration-300">
     <div class="container mx-auto px-4 py-4 flex items-center justify-between">
       <div class="flex items-center space-x-2">
         <i class="fa fa-candy-cane text-candy-pink text-2xl transform rotate-12 animate-pulse"></i>
@@ -92,7 +93,7 @@
           <i class="fa fa-moon-o text-candy-dark"></i>
         </button>
       </div>
-      <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg hover:bg-gray-100">
+      <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg hover:bg-gray-100" aria-label="打开导航菜单" aria-controls="mobile-search category-sidebar" aria-expanded="false">
         <i class="fa fa-bars text-candy-dark text-xl"></i>
       </button>
     </div>
@@ -112,11 +113,11 @@
     </div>
   </header>
 
-  <main class="container mx-auto px-4 py-6">
+  <main class="tool-shell container mx-auto px-4 py-6">
     <div class="flex flex-col md:flex-row gap-6">
       <!-- 左侧分类导航 -->
-      <aside class="md:w-1/4 lg:w-1/5">
-        <div class="bg-white rounded-2xl shadow-md p-4 sticky top-24 transition-all duration-300">
+      <aside id="category-sidebar" class="tool-sidebar md:w-1/4 lg:w-1/5">
+        <div class="tool-panel bg-white rounded-2xl shadow-md p-4 sticky top-24 transition-all duration-300">
           <h2 class="text-lg font-semibold mb-4 text-candy-dark flex items-center">
             <i class="fa fa-th-list mr-2 text-candy-pink"></i>网站分类
           </h2>
@@ -144,7 +145,7 @@
       
       <!-- 右侧网站列表 -->
       <section class="md:w-3/4 lg:w-4/5">
-        <div class="bg-white rounded-2xl shadow-md p-6 transition-all duration-300">
+        <div class="tool-panel bg-white rounded-2xl shadow-md p-6 transition-all duration-300">
           <div class="flex justify-between items-center mb-6">
             <h2 id="category-title" class="text-xl font-bold text-candy-dark">
               <i class="fa fa-globe mr-2 text-candy-purple"></i>所有网站
@@ -228,6 +229,7 @@
     const mobileSearchInputEl = document.getElementById('mobile-search-input');
     const mobileMenuBtn = document.getElementById('mobile-menu-btn');
     const mobileSearchEl = document.getElementById('mobile-search');
+    const categorySidebarEl = document.getElementById('category-sidebar');
     const themeToggleBtn = document.getElementById('theme-toggle');
     const favoritesBtn = document.getElementById('favorites-btn');
     const mobileFavoritesBtn = document.getElementById('mobile-favorites-btn');
@@ -420,7 +422,7 @@
         const randomColor = colors[Math.floor(Math.random() * colors.length)];
         
         const card = document.createElement('div');
-        card.className = `bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden card-hover`;
+        card.className = `tool-card bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden card-hover`;
         
         // 提取域名作为显示
         let domain = '';
@@ -569,7 +571,7 @@
             }
             
             return `
-              <div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden card-hover">
+          <div class="tool-card bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden card-hover">
                 <div class="p-4">
                   <div class="flex items-start justify-between mb-3">
                     <div class="flex items-center">
@@ -731,7 +733,11 @@
       
       // 移动端菜单按钮
       mobileMenuBtn.addEventListener('click', () => {
-        mobileSearchEl.classList.toggle('hidden');
+        const isOpen = !categorySidebarEl.classList.contains('is-open');
+        mobileSearchEl.classList.toggle('hidden', !isOpen);
+        categorySidebarEl.classList.toggle('is-open', isOpen);
+        mobileMenuBtn.setAttribute('aria-expanded', String(isOpen));
+        mobileMenuBtn.setAttribute('aria-label', isOpen ? '关闭导航菜单' : '打开导航菜单');
       });
       
       // 排序选择事件
@@ -814,6 +820,9 @@
       window.addEventListener('resize', () => {
         if (window.innerWidth >= 768) {
           mobileSearchEl.classList.add('hidden');
+          categorySidebarEl.classList.remove('is-open');
+          mobileMenuBtn.setAttribute('aria-expanded', 'false');
+          mobileMenuBtn.setAttribute('aria-label', '打开导航菜单');
         }
       });
     }
