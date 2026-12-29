@@ -53,4 +53,16 @@ Assert-True ($toolUi -match '\.tool-page') '公共工具样式缺少页面基础
 Assert-True ($toolUi -match '\.tool-panel') '公共工具样式缺少面板样式'
 Assert-True ($toolUi -match '\.tool-sidebar\.is-open') '公共工具样式缺少移动端分类面板状态'
 
+$databasePath = Join-Path $root 'MainFunction/数据库管理/数据库管理.html'
+$databasePage = Get-Content -Raw -LiteralPath $databasePath
+Assert-True ($databasePage -match 'href=["''][^"'']*common/tool-ui\.css["'']') '数据库管理页缺少公共工具样式引用'
+Assert-True ($databasePage -match 'tool-db-shell') '数据库管理页缺少专用工作区样式标记'
+Assert-True ($databasePage -match 'id=["'']databaseList["'']') '数据库管理页缺少数据库列表容器'
+Assert-True ($databasePage -match 'id=["'']welcomeScreen["'']') '数据库管理页缺少欢迎空状态'
+Assert-True ($databasePage -match 'id=["'']tableContent["'']') '数据库管理页缺少表内容工作区'
+Assert-True ($databasePage -match 'id=["'']createDbBtn["'']') '数据库管理页缺少创建数据库入口'
+Assert-True ($databasePage -match 'id=["'']welcomeCreateDbBtn["'']') '数据库管理页缺少空状态创建入口'
+Assert-True ($databasePage -match 'id=["'']resetBtn["'']') '数据库管理页缺少重置入口'
+Assert-True ($databasePage -match 'databases\[currentDb\]\.tables\[tableName\]\s*=\s*\{[\s\S]*?saveDatabases\(\);\s*renderDatabaseList\(\);\s*renderTableSelector\(\);') '数据库创建表后未刷新左侧数据库表数量'
+
 Write-Output 'PASS: small tools audit contract'

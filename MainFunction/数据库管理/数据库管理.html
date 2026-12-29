@@ -6,6 +6,7 @@
     <title>数据库管理系统  --v2</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../common/tool-ui.css">
     <script>
         tailwind.config = {
             theme: {
@@ -49,10 +50,10 @@
         }
     </style>
 </head>
-<body class="bg-light text-dark font-sans">
-    <div class="flex h-screen overflow-hidden">
+<body class="tool-page bg-light text-dark font-sans">
+    <div class="tool-db-shell flex h-screen overflow-hidden">
         <!-- 左侧边栏 -->
-        <div class="w-64 bg-white border-r border-light-2 flex flex-col h-full">
+        <div class="tool-db-sidebar w-64 bg-white border-r border-light-2 flex flex-col h-full">
             <div class="p-4 border-b border-light-2 flex justify-between items-center">
                 <h1 class="text-lg font-semibold flex items-center">
                     <i class="fa fa-database text-primary mr-2"></i>
@@ -83,7 +84,7 @@
         <!-- 主内容区 -->
         <div class="flex-1 flex flex-col h-full overflow-hidden">
             <!-- 顶部工具栏 -->
-            <div id="dbToolbar" class="p-4 border-b border-light-2 bg-white hidden">
+            <div id="dbToolbar" class="tool-db-toolbar p-4 border-b border-light-2 bg-white hidden">
                 <div class="flex justify-between items-center">
                     <div>
                         <h2 class="text-lg font-medium flex items-center">
@@ -103,8 +104,9 @@
             </div>
 
             <!-- 欢迎界面 -->
-            <div id="welcomeScreen" class="flex-1 flex flex-col items-center justify-center bg-light-1 hidden">
-                <div class="text-center p-8 max-w-md">
+            <div id="welcomeScreen" class="tool-db-empty flex-1 flex flex-col items-center justify-center bg-light-1 hidden">
+                <div class="tool-panel text-center p-8 max-w-md">
+                    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-primary mb-3">尚未创建数据库</p>
                     <i class="fa fa-database text-6xl text-primary/30 mb-6"></i>
                     <h2 class="text-2xl font-semibold mb-3">欢迎使用数据库管理系统</h2>
                     <p class="text-dark-2 mb-6">这是一个简单的数据库管理工具，可以帮助你创建和管理数据库、数据表及数据记录。</p>
@@ -120,7 +122,7 @@
             </div>
 
             <!-- 表内容区 -->
-            <div id="tableContent" class="flex-1 overflow-hidden hidden flex flex-col">
+            <div id="tableContent" class="tool-db-content flex-1 overflow-hidden hidden flex flex-col">
                 <!-- 标签页 -->
                 <div class="border-b border-light-2 flex">
                     <button class="tab-btn px-4 py-3 bg-primary text-white border-b-2 border-primary" data-tab="structure">
@@ -151,7 +153,7 @@
                         </div>
                     </div>
 
-                    <div class="bg-white rounded-lg shadow-sm border border-light-2 overflow-hidden">
+                    <div class="tool-db-table-wrap bg-white rounded-lg shadow-sm border border-light-2 overflow-hidden">
                         <table class="min-w-full">
                             <thead>
                                 <tr class="bg-light-1 border-b border-light-2">
@@ -192,7 +194,7 @@
                         </div>
                     </div>
 
-                    <div class="bg-white rounded-lg shadow-sm border border-light-2 overflow-hidden">
+                    <div class="tool-db-table-wrap bg-white rounded-lg shadow-sm border border-light-2 overflow-hidden">
                         <table class="min-w-full">
                             <thead>
                                 <tr id="dataTableHeader" class="bg-light-1 border-b border-light-2">
@@ -248,7 +250,7 @@
                         </div>
                     </div>
 
-                    <div class="bg-white rounded-lg shadow-sm border border-light-2 p-4" id="sqlResult">
+                    <div class="tool-db-table-wrap bg-white rounded-lg shadow-sm border border-light-2 p-4" id="sqlResult">
                         <!-- SQL执行结果将通过JS动态生成 -->
                     </div>
                 </div>
@@ -1153,6 +1155,7 @@
                     };
 
                     saveDatabases();
+                    renderDatabaseList();
                     renderTableSelector();
                     selectTable(tableName);
                 }

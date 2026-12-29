@@ -31,6 +31,38 @@
   box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06);
 }
 
+.tool-db-shell {
+  background: var(--tool-bg);
+}
+
+.tool-db-shell .tool-db-sidebar {
+  border-color: var(--tool-line);
+  box-shadow: 10px 0 28px rgba(15, 23, 42, 0.05);
+}
+
+.tool-db-shell .tool-db-toolbar {
+  border-color: var(--tool-line);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+}
+
+.tool-db-shell .tool-db-empty {
+  background: transparent;
+  padding: 2rem;
+}
+
+.tool-db-shell .tool-db-empty .tool-panel {
+  width: min(100%, 34rem);
+  border-radius: 1.25rem;
+}
+
+.tool-db-shell .tool-db-content {
+  background: var(--tool-bg);
+}
+
+.tool-db-shell .tool-db-table-wrap {
+  overflow-x: auto;
+}
+
 .tool-page .tool-card {
   border-color: var(--tool-line);
   background: var(--tool-surface);
@@ -84,5 +116,13 @@
 
   .tool-page .tool-panel {
     border-radius: 1rem;
+  }
+
+  .tool-db-shell .tool-db-sidebar {
+    width: 16rem;
+  }
+
+  .tool-db-shell .tool-db-empty {
+    padding: 1rem;
   }
 }
